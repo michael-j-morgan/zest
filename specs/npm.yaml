@@ -1,186 +1,89 @@
 # Imported from withfig/autocomplete (MIT). You can edit this file; see docs/adding-a-command.md.
+# Brought up to date with npm 12.2 (lib/commands and the config definitions in github.com/npm/cli).
 name: npm
 description: Node package manager
 subcommands:
-  - name: diff
-  - name: exec
-  - name: explain
-  - name: find-dupes
-  - name: ll
-  - name: login
-  - name: query
-  - name: sbom
-  - name: undeprecate
-  - name:
-      - install
-      - i
-      - add
-    description: Install a package and its dependencies
+  - name: access
+    description: Set access level on published packages
     options:
-      - name:
-          - -P
-          - --save-prod
-        description: Package will appear in your `dependencies`. This is the default unless `-D` or `-O` are present
-      - name:
-          - -D
-          - --save-dev
-        description: Package will appear in your `devDependencies`
-      - name:
-          - -O
-          - --save-optional
-        description: Package will appear in your `optionalDependencies`
-      - name: --no-save
-        description: Prevents saving to `dependencies`
-      - name:
-          - -E
-          - --save-exact
-        description: Saved dependencies will be configured with an exact version rather than using npm's default semver range operator
-      - name:
-          - -B
-          - --save-bundle
-        description: Saved dependencies will also be added to your bundleDependencies list
-      - name:
-          - -g
-          - --global
-        description: Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
-      - name: --global-style
-        description: Causes npm to install the package into your local node_modules folder with the same layout it uses with the global node_modules folder
-      - name: --legacy-bundling
-        description: Causes npm to install the package such that versions of npm prior to 1.4, such as the one included with node 0.8, can install the package
-      - name: --legacy-peer-deps
-        description: Bypass peerDependency auto-installation. Emulate install behavior of NPM v4 through v6
-      - name: --strict-peer-deps
-        description: If set to true, and --legacy-peer-deps is not set, then any conflicting peerDependencies will be treated as an install failure
-      - name: --no-package-lock
-        description: Ignores package-lock.json files when installing
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
       - name: --registry
         description: The base URL of the npm registry
         args:
           name: registry
-      - name: --verbose
-        description: Show extra information
+  - name: approve-scripts
+    description: Approve install scripts for specific dependencies
+  - name: audit
+    description: Run a security audit
+    options:
+      - name: --audit-level
+        description: The minimum level of vulnerability for npm audit to exit with a non-zero exit code
         args:
-          name: verbose
-      - name: --omit
-        description: Dependency types to omit from the installation tree on disk
-        args:
-          name: Package type
+          name: audit
           suggestions:
-            - dev
-            - optional
-            - peer
-          default: dev
-        isRepeatable: 3
-      - name: --ignore-scripts
-        description: If true, npm does not run scripts specified in package.json files
-      - name: --no-audit
-        description: Submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
-      - name: --no-bin-links
-        description: Tells npm to not create symlinks (or .cmd shims on Windows) for package executables
-      - name: --no-fund
-        description: Hides the message at the end of each npm install acknowledging the number of dependencies looking for funding
+            - name: info
+            - name: low
+            - name: moderate
+            - name: high
+            - name: critical
+            - name: none
       - name: --dry-run
         description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
       - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
+          - -f
+          - --force
+        description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name: --package-lock-only
+        description: If set to true, the current operation will only use the package-lock.json, ignoring node_modules
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
         args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isOptional: true
-      isVariadic: true
-      generators:
-        cache:
-          ttl: 172800
-        getQueryTerm: "@"
-        js:
-          custom: 1
-          trigger: 0
-  - name:
-      - run
-      - run-script
-    description: Run arbitrary package scripts
-    options:
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
+          name: Package type
+          default: dev
+          suggestions:
+            - name: dev
+            - name: optional
+            - name: peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
         args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-      - name: --if-present
-        description: Npm will not exit with an error code when run-script is invoked for a script that isn't defined in the scripts section of package.json
-      - name: --silent
-        description: ""
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
-      - name: --script-shell
-        description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
-        args:
-          name: script-shell
-      - name: --
-        args:
-          name: args
-          isVariadic: true
-    args:
-      name: script
-      description: Script to run from your package.json
-      generators:
-        script:
-          - bash
-          - -c
-          - until [[ -f package.json ]] || [[ $PWD = '/' ]]; do cd ..; done; cat package.json
-        cache:
-          cacheByDirectory: true
-        js:
-          postProcess: 3
-      filterStrategy: fuzzy
-  - name: init
-    description: Trigger the initialization
-    options:
+      - name: --include-attestations
+        description: When used with npm audit signatures --json, includes the full sigstore attestation bundles in the JSON output for each verified package
       - name:
-          - -y
-          - --yes
-        description: Automatically answer 'yes' to any prompts that npm might print on the command line
-      - name: -w
-        description: Create the folders and boilerplate expected while also adding a reference to your project workspaces property
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project
         args:
-          name: dir
-  - name: access
-    description: Set access controls on private packages
-  - name:
-      - adduser
-      - login
-    description: Add a registry user account
-    options:
-      - name: --registry
-        description: The base URL of the npm registry
-        args:
-          name: registry
-      - name: --scope
-        description: Associate an operation with a scope for a scoped registry
-        args:
-          name: scope
-          description: Scope name
-  - name: audit
-    description: Run a security audit
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - -ws
+          - --workspaces
+        description: Enable running a command in the context of all the configured workspaces
     subcommands:
       - name: fix
         description: If the fix argument is provided, then remediations will be applied to the package tree
@@ -205,57 +108,21 @@ subcommands:
               - -ws
               - --workspaces
             description: Enable running a command in the context of all the configured workspaces
-    options:
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-      - name: --audit-level
-        description: The minimum level of vulnerability for npm audit to exit with a non-zero exit code
-        args:
-          name: audit
-          suggestions:
-            - info
-            - low
-            - moderate
-            - high
-            - critical
-            - none
-      - name: --package-lock-only
-        description: Current operation will only use the package-lock.json, ignoring node_modules
-      - name: --json
-        description: Show output in json format
-      - name: --omit
-        description: Dependency types to omit from the installation tree on disk
-        args:
-          name: Package type
-          suggestions:
-            - dev
-            - optional
-            - peer
-          default: dev
-        isRepeatable: 3
-  - name: bin
-    description: Print the folder where npm will install executables
-    options:
-      - name:
-          - -g
-          - --global
-        description: Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
   - name:
       - bugs
       - issues
     description: Report bugs for a package in a web browser
+    args:
+      name: package
+      isOptional: true
+      isVariadic: true
+      generators:
+        cache:
+          ttl: 172800
+        getQueryTerm: "@"
+        js:
+          custom: 1
+          trigger: 0
     options:
       - name: --no-browser
         description: Display in command line instead of browser
@@ -271,19 +138,14 @@ subcommands:
         description: The base URL of the npm registry
         args:
           name: registry
-    args:
-      name: package
-      isOptional: true
-      isVariadic: true
-      generators:
-        cache:
-          ttl: 172800
-        getQueryTerm: "@"
-        js:
-          custom: 1
-          trigger: 0
   - name: cache
-    description: Manipulates packages cache
+    description: Manipulates packages and npx cache
+    options:
+      - name: --cache
+        description: The location of npm's cache directory
+        args:
+          name: cache
+          template: filepaths
     subcommands:
       - name: add
         description: Add the specified packages to the local cache
@@ -291,32 +153,113 @@ subcommands:
         description: Delete all data out of the cache folder
       - name: verify
         description: Verify the contents of the cache folder, garbage collecting any unneeded data, and verifying the integrity of the cache index and all cached data
-    options:
-      - name: --cache
-        description: The location of npm's cache directory
-        args:
-          name: cache
   - name:
       - ci
       - clean-install
+      - ic
       - install-clean
-    description: Install a project with a clean slate
+    description: Clean install a project
     options:
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
+      - name: --legacy-bundling
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: omit
+          suggestions:
+            - dev
+            - optional
+            - peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-directory
+        description: Limits the ability for npm to install dependencies from directories
+        args:
+          name: allow-directory
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-file
+        description: Limits the ability for npm to install dependencies from tarball files
+        args:
+          name: allow-file
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-git
+        description: Limits the ability for npm to fetch dependencies from git references
+        args:
+          name: allow-git
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-remote
+        description: Limits the ability for npm to fetch dependencies from urls
+        args:
+          name: allow-remote
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-scripts
+        description: Comma-separated list of packages whose install-time lifecycle scripts (preinstall, install, postinstall, and prepare for non-registry dependencies) are allowed to run
+        isRepeatable: true
+        args:
+          name: package-list
+      - name: --strict-allow-scripts
+        description: "If true, turn the install-script policy from a warning into a hard error: any dependency with install scripts that is not covered by allowScripts will fail the install instead of being blocked with a warning"
+      - name: --dangerously-allow-all-scripts
+        description: If true, bypass the allowScripts policy entirely and run every dependency install script regardless of whether it was approved or denied
       - name: --audit
         description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
         args:
           name: audit
           suggestions:
-            - "true"
-            - "false"
+            - name: "true"
+            - name: "false"
         exclusiveOn:
           - --no-audit
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
       - name: --no-audit
         description: Do not submit audit reports alongside the current npm command
         exclusiveOn:
           - --audit
-      - name: --ignore-scripts
-        description: If true, npm does not run scripts specified in package.json files
       - name: --script-shell
         description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
         args:
@@ -329,27 +272,44 @@ subcommands:
         description: The base URL of the npm registry
         args:
           name: registry
-  - name: cit
-    description: Install a project with a clean slate and run tests
-  - name: clean-install-test
-    description: Install a project with a clean slate and run tests
   - name: completion
-    description: Tab completion for npm
+    description: Tab Completion for npm
   - name:
       - config
       - c
     description: Manage the npm configuration files
+    options:
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --editor
+        description: The command to run for npm edit and npm config edit
+        args:
+          name: editor
+      - name:
+          - -L
+          - --location
+        description: When passed to npm config this refers to which config file to use
+        args:
+          name: location
+      - name:
+          - -l
+          - --long
+        description: Show extended information in ls, search, and help-search
     subcommands:
       - name: set
         description: Sets the config key to the value
+        args:
+          - name: key
+          - name: value
         options:
           - name:
               - -g
               - --global
             description: Sets it globally
-        args:
-          - name: key
-          - name: value
       - name: get
         description: Echo the config value to stdout
         args:
@@ -372,12 +332,93 @@ subcommands:
         options:
           - name: --global
             description: Edits the global config
-  - name: create
-    description: Create a package.json file
   - name:
       - dedupe
       - ddp
     description: Reduce duplication in the package tree
+    options:
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
+      - name: --legacy-bundling
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: omit
+          suggestions:
+            - dev
+            - optional
+            - peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-directory
+        description: Limits the ability for npm to install dependencies from directories
+        args:
+          name: allow-directory
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-file
+        description: Limits the ability for npm to install dependencies from tarball files
+        args:
+          name: allow-file
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-git
+        description: Limits the ability for npm to fetch dependencies from git references
+        args:
+          name: allow-git
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-remote
+        description: Limits the ability for npm to fetch dependencies from urls
+        args:
+          name: allow-remote
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --audit
+        description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+  - name: deny-scripts
+    description: Deny install scripts for specific dependencies
   - name: deprecate
     description: Deprecate a version of a package
     options:
@@ -385,12 +426,90 @@ subcommands:
         description: The base URL of the npm registry
         args:
           name: registry
-  - name: dist-tag
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+  - name: diff
+    description: The registry diff command
+    options:
+      - name: --diff
+        description: Define arguments to compare in npm diff
+        isRepeatable: true
+        args:
+          name: package-spec
+      - name: --diff-name-only
+        description: Prints only filenames when using npm diff
+      - name: --diff-unified
+        description: The number of lines of context to print in npm diff
+        args:
+          name: diff-unified
+      - name: --diff-ignore-all-space
+        description: Ignore whitespace when comparing lines in npm diff
+      - name: --diff-no-prefix
+        description: Do not show any source or destination prefix in npm diff output
+      - name: --diff-src-prefix
+        description: Source prefix to be used in npm diff output
+        args:
+          name: path
+      - name: --diff-dst-prefix
+        description: Destination prefix to be used in npm diff output
+        args:
+          name: path
+      - name: --diff-text
+        description: Treat all files as text in npm diff
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --tag
+        description: If you ask npm to install a package and don't tell it a specific version, then it will install the specified tag
+        args:
+          name: tag
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+  - name:
+      - dist-tag
+      - dist-tags
     description: Modify package distribution tags
+    options:
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
   - name:
       - docs
       - home
     description: Open documentation for a package in a web browser
+    args:
+      name: package
+      isOptional: true
+      isVariadic: true
+      generators:
+        cache:
+          ttl: 172800
+        getQueryTerm: "@"
+        js:
+          custom: 1
+          trigger: 0
     options:
       - name:
           - -w
@@ -420,6 +539,265 @@ subcommands:
           name: browser
         exclusiveOn:
           - --no-browser
+  - name: doctor
+    description: Check the health of your npm environment
+    options:
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+  - name: edit
+    description: Edit an installed package
+    options:
+      - name: --editor
+        description: The command to run for npm edit and npm config edit
+        args:
+          name: editor
+  - name:
+      - exec
+      - x
+    description: Run a command from a local or remote npm package
+    options:
+      - name: --package
+        description: The package or packages to install for [npm exec](/commands/npm-exec)
+        isRepeatable: true
+        args:
+          name: package-spec
+      - name:
+          - -c
+          - --call
+        description: Optional companion option for npm exec, npx that allows for specifying a custom command to be run along with the installed packages
+        args:
+          name: call
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --allow-scripts
+        description: Comma-separated list of packages whose install-time lifecycle scripts (preinstall, install, postinstall, and prepare for non-registry dependencies) are allowed to run
+        isRepeatable: true
+        args:
+          name: package-list
+      - name: --strict-allow-scripts
+        description: "If true, turn the install-script policy from a warning into a hard error: any dependency with install scripts that is not covered by allowScripts will fail the install instead of being blocked with a warning"
+      - name: --dangerously-allow-all-scripts
+        description: If true, bypass the allowScripts policy entirely and run every dependency install script regardless of whether it was approved or denied
+  - name:
+      - explain
+      - why
+    description: Explain installed packages
+    options:
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+  - name: explore
+    description: Browse an installed package
+    args:
+      name: package
+      generators:
+        js:
+          custom: 5
+          trigger: 4
+      filterStrategy: fuzzy
+    options:
+      - name: --shell
+        description: The shell to run for the npm explore command
+        args:
+          name: shell
+  - name: find-dupes
+    description: Find duplication in the package tree
+    options:
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
+      - name: --legacy-bundling
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: omit
+          suggestions:
+            - dev
+            - optional
+            - peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --audit
+        description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+  - name: fund
+    description: Retrieve funding information
+    options:
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name: --browser
+        description: The browser that is called by npm commands to open websites
+      - name: --unicode
+        description: When set to true, npm uses unicode characters in the tree output
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --which
+        description: If there are multiple funding sources, which 1-indexed source URL to open
+        args:
+          name: fundingSourceNumber
+  - name: get
+    description: Get a value from the npm configuration
+    options:
+      - name:
+          - -l
+          - --long
+        description: Show extended information in ls, search, and help-search
+  - name: help-search
+    description: Search npm help documentation
+    args:
+      name: text
+      description: Text to search for
+    options:
+      - name:
+          - -l
+          - --long
+        description: Show extended information in ls, search, and help-search
+  - name: help
+    description: Get help on npm
+    args:
+      name: term
+      description: Terms to search for
+      isVariadic: true
+    options:
+      - name: --viewer
+        description: The program to use to view help content
+        args:
+          name: viewer
+  - name:
+      - init
+      - create
+    description: Create a package.json file
+    options:
+      - name: --init-author-name
+        description: The value npm init should use by default for the package author's name
+        args:
+          name: name
+      - name: --init-author-url
+        description: The value npm init should use by default for the package author's homepage
+        args:
+          name: url
+      - name: --init-license
+        description: The value npm init should use by default for the package license
+        args:
+          name: license
+      - name: --init-module
+        description: A module that will be loaded by the npm init command
+        args:
+          name: module
+          template: filepaths
+      - name: --init-type
+        description: The value that npm init should use by default for the package.json type field
+        args:
+          name: type
+      - name: --init-version
+        description: The value that npm init should use by default for the package version number, if not already set in package.json
+        args:
+          name: version
+      - name: --init-private
+        description: The value npm init should use by default for the package's private flag
+      - name:
+          - -y
+          - --yes
+        description: Automatically answer "yes" to any prompts that npm might print on the command line
+      - name:
+          - -f
+          - --force
+        description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input
+      - name: --scope
+        description: Associate an operation with a scope for a scoped registry
+        args:
+          name: "@scope"
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: dir
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --workspaces-update
+        description: If set to true, the npm cli will run an update after operations that may possibly change the workspaces installed to the node_modules folder
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+  - name:
+      - install-ci-test
+      - cit
+      - clean-install-test
+    description: Install a project with a clean slate and run tests
+  - name: install-scripts
+    description: Manage install-script approvals for dependencies
+    options:
+      - name:
+          - -a
+          - --all
+        description: Show or act on all packages, not just the ones your project directly depends on
+      - name: --allow-scripts-pin
+        description: Write pinned (pkg@version) entries when approving install scripts
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+  - name:
+      - install-test
+      - it
+    description: Install package(s) and run tests
+  - name:
+      - install
+      - add
+      - i
+    description: Install a package
     args:
       name: package
       isOptional: true
@@ -431,67 +809,311 @@ subcommands:
         js:
           custom: 1
           trigger: 0
-  - name: doctor
-    description: Check your npm environment
+    options:
+      - name:
+          - -S
+          - --save
+        description: Save installed packages to a package.json file as dependencies
+      - name:
+          - -E
+          - --save-exact
+        description: Dependencies saved to package.json will be configured with an exact version rather than using npm's default semver range operator
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
+      - name: --legacy-bundling
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: Package type
+          default: dev
+          suggestions:
+            - name: dev
+            - name: optional
+            - name: peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --prefer-dedupe
+        description: Prefer to deduplicate packages if possible, rather than choosing a newer version of a dependency
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --package-lock-only
+        description: If set to true, the current operation will only use the package-lock.json, ignoring node_modules
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-directory
+        description: Limits the ability for npm to install dependencies from directories
+        args:
+          name: allow-directory
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-file
+        description: Limits the ability for npm to install dependencies from tarball files
+        args:
+          name: allow-file
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-git
+        description: Limits the ability for npm to fetch dependencies from git references
+        args:
+          name: allow-git
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-remote
+        description: Limits the ability for npm to fetch dependencies from urls
+        args:
+          name: allow-remote
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-scripts
+        description: Comma-separated list of packages whose install-time lifecycle scripts (preinstall, install, postinstall, and prepare for non-registry dependencies) are allowed to run
+        isRepeatable: true
+        args:
+          name: package-list
+      - name: --strict-allow-scripts
+        description: "If true, turn the install-script policy from a warning into a hard error: any dependency with install scripts that is not covered by allowScripts will fail the install instead of being blocked with a warning"
+      - name: --dangerously-allow-all-scripts
+        description: If true, bypass the allowScripts policy entirely and run every dependency install script regardless of whether it was approved or denied
+      - name: --audit
+        description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --before
+        description: If passed to npm install, will rebuild the npm tree such that only versions that were available **on or before** the given date are installed
+        args:
+          name: date
+      - name: --min-release-age
+        description: If set, npm will build the npm tree such that only versions that were available more than the given number of days ago will be installed
+        args:
+          name: days
+      - name: --min-release-age-exclude
+        description: A list of package names or minimatch glob patterns that are exempt from the min-release-age (and before) filter
+        isRepeatable: true
+        args:
+          name: pkg|glob
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+      - name: --cpu
+        description: Override CPU architecture of native modules to install
+        args:
+          name: cpu
+      - name: --os
+        description: Override OS of native modules to install
+        args:
+          name: os
+      - name: --libc
+        description: Override libc of native modules to install
+        args:
+          name: libc
+      - name:
+          - -P
+          - --save-prod
+        description: Package will appear in your `dependencies`. This is the default unless `-D` or `-O` are present
+      - name:
+          - -D
+          - --save-dev
+        description: Package will appear in your `devDependencies`
+      - name:
+          - -O
+          - --save-optional
+        description: Package will appear in your `optionalDependencies`
+      - name: --no-save
+        description: Prevents saving to `dependencies`
+      - name:
+          - -B
+          - --save-bundle
+        description: Saved dependencies will also be added to your bundleDependencies list
+      - name: --legacy-peer-deps
+        description: Bypass peerDependency auto-installation. Emulate install behavior of NPM v4 through v6
+      - name: --no-package-lock
+        description: Ignores package-lock.json files when installing
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --verbose
+        description: Show extra information
+        args:
+          name: verbose
+      - name: --no-audit
+        description: Submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --no-bin-links
+        description: Tells npm to not create symlinks (or .cmd shims on Windows) for package executables
+      - name: --no-fund
+        description: Hides the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project
+        args:
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - -ws
+          - --workspaces
+        description: Enable running a command in the context of all the configured workspaces
+  - name:
+      - link
+      - ln
+    description: Symlink a package folder
+    args:
+      name: path
+      template: filepaths
+    options:
+      - name:
+          - -S
+          - --save
+        description: Save installed packages to a package.json file as dependencies
+      - name:
+          - -E
+          - --save-exact
+        description: Dependencies saved to package.json will be configured with an exact version rather than using npm's default semver range operator
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
+      - name: --legacy-bundling
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: omit
+          suggestions:
+            - dev
+            - optional
+            - peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
+            - dev
+            - optional
+            - peer
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-directory
+        description: Limits the ability for npm to install dependencies from directories
+        args:
+          name: allow-directory
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-file
+        description: Limits the ability for npm to install dependencies from tarball files
+        args:
+          name: allow-file
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-git
+        description: Limits the ability for npm to fetch dependencies from git references
+        args:
+          name: allow-git
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --allow-remote
+        description: Limits the ability for npm to fetch dependencies from urls
+        args:
+          name: allow-remote
+          suggestions:
+            - all
+            - none
+            - root
+      - name: --audit
+        description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+  - name:
+      - ll
+      - la
+  - name: login
+    description: Login to a registry user account
     options:
       - name: --registry
         description: The base URL of the npm registry
         args:
           name: registry
-  - name: edit
-    description: Edit an installed package
-    options:
-      - name: --editor
-        description: The command to run for npm edit or npm config edit
-  - name: explore
-    description: Browse an installed package
-    args:
-      name: package
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
-  - name: fund
-    description: Retrieve funding information
-  - name: get
-    description: Echo the config value to stdout
-  - name: help
-    description: Get help on npm
-    options:
-      - name: --viewer
-        description: The program to use to view help content
+      - name: --scope
+        description: Associate an operation with a scope for a scoped registry
         args:
-          name: viewer
-    args:
-      name: term
-      description: Terms to search for
-      isVariadic: true
-  - name: help-search
-    description: Search npm help documentation
-    options:
-      - name:
-          - -l
-          - --long
-        description: Show extended information
-    args:
-      name: text
-      description: Text to search for
-  - name: hook
-    description: Manage registry hooks
-  - name: install-ci-test
-    description: Install a project with a clean slate and run tests
-  - name: install-test
-    description: Install package(s) and run tests
-  - name: it
-    description: Install package(s) and run tests
-  - name: link
-    description: Symlink a package folder
-    args:
-      name: path
-      template: filepaths
-  - name: ln
-    description: Symlink a package folder
+          name: "@scope"
+      - name: --auth-type
+        description: What authentication strategy to use with login
+        args:
+          name: auth-type
+          suggestions:
+            - legacy
+            - web
   - name: logout
     description: Log out of the registry
     options:
@@ -508,45 +1130,61 @@ subcommands:
       - ls
       - list
     description: List installed packages
+    args:
+      name: "[@scope]/pkg"
+      isVariadic: true
     options:
       - name:
           - -a
+          - --all
           - -all
-        description: Show all outdated or installed packages
+        description: Show or act on all packages, not just the ones your project directly depends on
       - name: --json
-        description: Show output in json format
+        description: Whether or not to output JSON data, rather than the normal output
       - name:
           - -l
           - --long
-        description: Show extended information
+        description: Show extended information in ls, search, and help-search
       - name:
           - -p
           - --parseable
         description: Output parseable results from commands that write to standard output
-      - name: --depth
-        description: The depth to go when recursing packages
-        args:
-          name: depth
-      - name: --link
-        description: Limits output to only those packages that are linked
-      - name: --package-lock-only
-        description: Current operation will only use the package-lock.json, ignoring node_modules
-      - name: --no-unicode
-        description: Uses unicode characters in the tree output
       - name:
           - -g
           - --global
-        description: Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --depth
+        description: The depth to go when recursing packages for npm ls
+        args:
+          name: depth
       - name: --omit
         description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
         args:
           name: Package type
+          default: dev
           suggestions:
+            - name: dev
+            - name: optional
+            - name: peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
             - dev
             - optional
             - peer
-          default: dev
-        isRepeatable: 3
+      - name: --link
+        description: Used with npm ls, limiting output to only those packages that are linked
+      - name: --package-lock-only
+        description: If set to true, the current operation will only use the package-lock.json, ignoring node_modules
+      - name: --unicode
+        description: When set to true, npm uses unicode characters in the tree output
+      - name: --no-unicode
+        description: Uses unicode characters in the tree output
       - name:
           - -w
           - --workspace
@@ -561,23 +1199,26 @@ subcommands:
           - -ws
           - --workspaces
         description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: "[@scope]/pkg"
-      isVariadic: true
   - name: org
     description: Manage orgs
+    options:
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -p
+          - --parseable
+        description: Output parseable results from commands that write to standard output
     subcommands:
       - name: set
         description: Add a user to an org or manage roles
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-          - name: --otp
-            description: One-time password from a two-factor authenticator
-            args:
-              name: otp
         args:
           - name: orgname
             description: Organization name
@@ -586,11 +1227,9 @@ subcommands:
           - name: role
             isOptional: true
             suggestions:
-              - developer
-              - admin
-              - owner
-      - name: rm
-        description: Remove a user from an org
+              - name: developer
+              - name: admin
+              - name: owner
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -600,13 +1239,30 @@ subcommands:
             description: One-time password from a two-factor authenticator
             args:
               name: otp
+      - name: rm
+        description: Remove a user from an org
         args:
           - name: orgname
             description: Organization name
           - name: username
             description: User name
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+          - name: --otp
+            description: One-time password from a two-factor authenticator
+            args:
+              name: otp
       - name: ls
         description: List users in an org or see what roles a particular user has in an org
+        args:
+          - name: orgname
+            description: Organization name
+          - name: username
+            description: User name
+            isOptional: true
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -622,119 +1278,181 @@ subcommands:
               - -p
               - --parseable
             description: Output parseable results from commands that write to standard output
-        args:
-          - name: orgname
-            description: Organization name
-          - name: username
-            description: User name
-            isOptional: true
   - name: outdated
     description: Check for outdated packages
-    options:
-      - name:
-          - -a
-          - -all
-        description: Show all outdated or installed packages
-      - name: --json
-        description: Show output in json format
-      - name:
-          - -l
-          - --long
-        description: Show extended information
-      - name:
-          - -p
-          - --parseable
-        description: Output parseable results from commands that write to standard output
-      - name: -g
-        description: Checks globally
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
     args:
       name: "[<@scope>/]<pkg>"
       isOptional: true
       isVariadic: true
-  - name:
-      - owner
-      - author
-    description: Manage package owners
-    subcommands:
-      - name: ls
-        description: List all the users who have access to modify a package and push new versions. Handy when you need to know who to bug for help
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-        args:
-          name: "[@scope/]pkg"
-      - name: add
-        description: Add a new user as a maintainer of a package. This user is enabled to modify metadata, publish new versions, and add other owners
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-          - name: --otp
-            description: One-time password from a two-factor authenticator
-            args:
-              name: otp
-        args:
-          - name: user
-          - name: "[@scope/]pkg"
-      - name: rm
-        description: Remove a user from the package owner list. This immediately revokes their privileges
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-          - name: --otp
-            description: One-time password from a two-factor authenticator
-            args:
-              name: otp
-        args:
-          - name: user
-          - name: "[@scope/]pkg"
-  - name: pack
-    description: Create a tarball from a package
     options:
+      - name:
+          - -a
+          - --all
+          - -all
+        description: Show or act on all packages, not just the ones your project directly depends on
       - name: --json
-        description: Show output in json format
-      - name: --dry-run
-        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -l
+          - --long
+        description: Show extended information in ls, search, and help-search
+      - name:
+          - -p
+          - --parseable
+        description: Output parseable results from commands that write to standard output
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
       - name:
           - -w
           - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
         args:
           name: workspace
           isVariadic: true
           generators:
             js:
               custom: 2
+      - name: --before
+        description: If passed to npm install, will rebuild the npm tree such that only versions that were available **on or before** the given date are installed
+        args:
+          name: date
+      - name: --min-release-age
+        description: If set, npm will build the npm tree such that only versions that were available more than the given number of days ago will be installed
+        args:
+          name: days
+      - name: --min-release-age-exclude
+        description: A list of package names or minimatch glob patterns that are exempt from the min-release-age (and before) filter
+        isRepeatable: true
+        args:
+          name: pkg|glob
       - name:
           - -ws
           - --workspaces
         description: Enable running a command in the context of all the configured workspaces
+  - name:
+      - owner
+      - author
+    description: Manage package owners
+    options:
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+    subcommands:
+      - name: ls
+        description: List all the users who have access to modify a package and push new versions. Handy when you need to know who to bug for help
+        args:
+          name: "[@scope/]pkg"
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+      - name: add
+        description: Add a new user as a maintainer of a package. This user is enabled to modify metadata, publish new versions, and add other owners
+        args:
+          - name: user
+          - name: "[@scope/]pkg"
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+          - name: --otp
+            description: One-time password from a two-factor authenticator
+            args:
+              name: otp
+      - name: rm
+        description: Remove a user from the package owner list. This immediately revokes their privileges
+        args:
+          - name: user
+          - name: "[@scope/]pkg"
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+          - name: --otp
+            description: One-time password from a two-factor authenticator
+            args:
+              name: otp
+  - name: pack
+    description: Create a tarball from a package
+    args:
+      name: "[<@scope>/]<pkg>"
+    options:
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
       - name: --pack-destination
         description: Directory in which npm pack will save tarballs
         args:
           name: pack-destination
           template: folders
-    args:
-      name: "[<@scope>/]<pkg>"
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - --workspaces
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+  - name: patch
+    description: Apply local patches to installed dependencies
+    options:
+      - name: --patches-dir
+        description: The directory, relative to the project root, where npm patch commit writes patch files for patchedDependencies
+        args:
+          name: patches-dir
+      - name: --allow-unused-patches
+        description: Install even when a registered patch in patchedDependencies matches no installed package
+      - name: --ignore-patch-failures
+        description: Install even when a registered patch fails to apply, with a warning per failure
+      - name: --edit-dir
+        description: Override the temporary directory used by npm patch add to prepare a package for editing
+        args:
+          name: edit-dir
+          template: filepaths
+      - name: --ignore-existing
+        description: With npm patch add, discard a previous unfinished edit directory and start fresh
+      - name: --keep-edit-dir
+        description: With npm patch commit, do not remove the edit directory after committing the patch
+      - name: --to
+        description: Used by npm patch update to set the version to rebase a patch onto when it cannot be read from package-lock.json — for example an exact-version selector, or a version that has not been installed yet
+        args:
+          name: version
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
   - name: ping
     description: Ping npm registry
     options:
@@ -744,32 +1462,52 @@ subcommands:
           name: registry
   - name: pkg
     description: Manages your package.json
+    options:
+      - name:
+          - -f
+          - --force
+        description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
     subcommands:
       - name: get
         description: Retrieves a value key, defined in your package.json file. It is possible to get multiple values and values for child fields
-        options:
-          - name: --json
-            description: Show output in json format
-          - name:
-              - -w
-              - --workspace
-            description: Enable running a command in the context of the configured workspaces of the current project
-            args:
-              name: workspace
-              isVariadic: true
-              generators:
-                js:
-                  custom: 2
-          - name:
-              - -ws
-              - --workspaces
-            description: Enable running a command in the context of all the configured workspaces
         args:
           name: field
           description: Name of the field to get. You can view child fields by separating them with a period
           isVariadic: true
+        options:
+          - name: --json
+            description: Show output in json format
+          - name:
+              - -w
+              - --workspace
+            description: Enable running a command in the context of the configured workspaces of the current project
+            args:
+              name: workspace
+              isVariadic: true
+              generators:
+                js:
+                  custom: 2
+          - name:
+              - -ws
+              - --workspaces
+            description: Enable running a command in the context of all the configured workspaces
       - name: set
         description: Sets a value in your package.json based on the field value. It is possible to set multiple values and values for child fields
+        args:
+          name: field
+          description: Name of the field to set. You can set child fields by separating them with a period
+          isVariadic: true
         options:
           - name: --json
             description: Show output in json format
@@ -791,12 +1529,12 @@ subcommands:
               - -f
               - --force
             description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input. Allow clobbering existing values in npm pkg
-        args:
-          name: field
-          description: Name of the field to set. You can set child fields by separating them with a period
-          isVariadic: true
       - name: delete
         description: Deletes a key from your package.json
+        args:
+          name: key
+          description: Name of the key to delete. You can delete child fields by separating them with a period
+          isVariadic: true
         options:
           - name:
               - -w
@@ -816,46 +1554,37 @@ subcommands:
               - -f
               - --force
             description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input. Allow clobbering existing values in npm pkg
-        args:
-          name: key
-          description: Name of the key to delete. You can delete child fields by separating them with a period
-          isVariadic: true
   - name: prefix
     description: Display prefix
     options:
       - name:
           - -g
           - --global
-        description: Print the global prefix to standard out
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
   - name: profile
     description: Change settings on your registry profile
+    options:
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -p
+          - --parseable
+        description: Output parseable results from commands that write to standard output
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
     subcommands:
       - name: get
         description: Display all of the properties of your profile, or one or more specific properties
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-          - name: --json
-            description: Show output in json format
-          - name:
-              - -p
-              - --parseable
-            description: Output parseable results from commands that write to standard output
-          - name: --otp
-            description: One-time password from a two-factor authenticator
-            args:
-              name: otp
         args:
           name: property
           description: Property name
           isOptional: true
-      - name: set
-        description: Set the value of a profile property
-        subcommands:
-          - name: password
-            description: Change your password. This is interactive, you'll be prompted for your current password and a new password
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -871,29 +1600,40 @@ subcommands:
             description: One-time password from a two-factor authenticator
             args:
               name: otp
+      - name: set
+        description: Set the value of a profile property
         args:
           - name: property
             description: Property name
             suggestions:
-              - email
-              - fullname
-              - homepage
-              - freenode
-              - twitter
-              - github
+              - name: email
+              - name: fullname
+              - name: homepage
+              - name: freenode
+              - name: twitter
+              - name: github
           - name: value
             description: Property value
-      - name: enable-2fa
-        description: Enables two-factor authentication
         options:
           - name: --registry
             description: The base URL of the npm registry
             args:
               name: registry
+          - name: --json
+            description: Show output in json format
+          - name:
+              - -p
+              - --parseable
+            description: Output parseable results from commands that write to standard output
           - name: --otp
             description: One-time password from a two-factor authenticator
             args:
               name: otp
+        subcommands:
+          - name: password
+            description: Change your password. This is interactive, you'll be prompted for your current password and a new password
+      - name: enable-2fa
+        description: Enables two-factor authentication
         args:
           name: mode
           description: Mode for two-factor authentication. Defaults to auth-and-writes mode
@@ -903,6 +1643,15 @@ subcommands:
               description: Require an OTP when logging in or making changes to your account's authentication
             - name: auth-and-writes
               description: Requires an OTP at all the times auth-only does, and also requires one when publishing a module, setting the latest dist-tag, or changing access via npm access and npm owner
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+          - name: --otp
+            description: One-time password from a two-factor authenticator
+            args:
+              name: otp
       - name: disable-2fa
         description: Disables two-factor authentication
         options:
@@ -916,21 +1665,38 @@ subcommands:
               name: otp
   - name: prune
     description: Remove extraneous packages
+    args:
+      name: "[<@scope>/]<pkg>"
+      isOptional: true
     options:
       - name: --omit
         description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
         args:
           name: Package type
+          default: dev
           suggestions:
+            - name: dev
+            - name: optional
+            - name: peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
             - dev
             - optional
             - peer
-          default: dev
-        isRepeatable: 3
       - name: --dry-run
         description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
       - name: --json
-        description: Show output in json format
+        description: Whether or not to output JSON data, rather than the normal output
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
       - name: --production
         description: Remove the packages specified in your devDependencies
       - name:
@@ -947,57 +1713,111 @@ subcommands:
           - -ws
           - --workspaces
         description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: "[<@scope>/]<pkg>"
-      isOptional: true
   - name: publish
     description: Publish a package
-    options:
-      - name: --tag
-        description: Registers the published package with the given tag
-        args:
-          name: tag
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-      - name: --access
-        description: Sets scoped package to be publicly viewable if set to 'public'
-        args:
-          suggestions:
-            - restricted
-            - public
-          default: restricted
-      - name: --dry-run
-        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
-      - name: --otp
-        description: One-time password from a two-factor authenticator
-        args:
-          name: otp
     args:
       name: tarball|folder
       description: A url or file path to a gzipped tar archive containing a single folder with a package.json file inside | A folder containing a package.json file
       isOptional: true
       template: folders
-  - name:
-      - rebuild
-      - rb
-    description: Rebuild a package
+    options:
+      - name: --tag
+        description: If you ask npm to install a package and don't tell it a specific version, then it will install the specified tag
+        args:
+          name: tag
+      - name: --access
+        description: If you do not want your scoped package to be publicly viewable (and installable) set --access=restricted
+        args:
+          default: restricted
+          suggestions:
+            - name: restricted
+            - name: public
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - --workspaces
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --provenance
+        description: When publishing from a supported cloud CI/CD system, the package will be publicly linked to where it was built and published from
+  - name: query
+    description: Retrieve a filtered list of packages
     options:
       - name:
           - -g
           - --global
-        description: Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --package-lock-only
+        description: If set to true, the current operation will only use the package-lock.json, ignoring node_modules
+      - name: --expect-results
+        description: Tells npm whether or not to expect results from the command
+      - name: --before
+        description: If passed to npm install, will rebuild the npm tree such that only versions that were available **on or before** the given date are installed
+        args:
+          name: date
+      - name: --min-release-age
+        description: If set, npm will build the npm tree such that only versions that were available more than the given number of days ago will be installed
+        args:
+          name: days
+      - name: --min-release-age-exclude
+        description: A list of package names or minimatch glob patterns that are exempt from the min-release-age (and before) filter
+        isRepeatable: true
+        args:
+          name: pkg|glob
+  - name:
+      - rebuild
+      - rb
+    description: Rebuild a package
+    args:
+      name: "[<@scope>/]<pkg>[@<version>]"
+    options:
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-scripts
+        description: Comma-separated list of packages whose install-time lifecycle scripts (preinstall, install, postinstall, and prepare for non-registry dependencies) are allowed to run
+        isRepeatable: true
+        args:
+          name: package-list
+      - name: --strict-allow-scripts
+        description: "If true, turn the install-script policy from a warning into a hard error: any dependency with install scripts that is not covered by allowScripts will fail the install instead of being blocked with a warning"
+      - name: --dangerously-allow-all-scripts
+        description: If true, bypass the allowScripts policy entirely and run every dependency install script regardless of whether it was approved or denied
       - name:
           - -w
           - --workspace
@@ -1012,14 +1832,21 @@ subcommands:
           - -ws
           - --workspaces
         description: Enable running a command in the context of all the configured workspaces
-      - name: --ignore-scripts
-        description: If true, npm does not run scripts specified in package.json files
       - name: --no-bin-links
         description: Tells npm to not create symlinks (or .cmd shims on Windows) for package executables
-    args:
-      name: "[<@scope>/]<pkg>[@<version>]"
   - name: repo
     description: Open package repository page in the browser
+    args:
+      name: package
+      isOptional: true
+      isVariadic: true
+      generators:
+        cache:
+          ttl: 172800
+        getQueryTerm: "@"
+        js:
+          custom: 1
+          trigger: 0
     options:
       - name:
           - -w
@@ -1045,27 +1872,16 @@ subcommands:
           name: browser
         exclusiveOn:
           - --no-browser
-    args:
-      name: package
-      isOptional: true
-      isVariadic: true
-      generators:
-        cache:
-          ttl: 172800
-        getQueryTerm: "@"
-        js:
-          custom: 1
-          trigger: 0
   - name: restart
     description: Restart a package
     options:
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
       - name: --script-shell
-        description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+        description: The shell to use for scripts run with the npm exec, npm run and npm init <package-spec> commands
         args:
           name: script-shell
-      - name: --
+      - name: "--"
         args:
           name: arg
           description: Arguments to be passed to the restart script
@@ -1075,39 +1891,121 @@ subcommands:
       - name:
           - -g
           - --global
-        description: Print the effective global node_modules folder to standard out
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
   - name:
-      - search
-      - s
-      - se
-      - find
-    description: Search for packages
+      - run
+      - run-script
+    description: Run arbitrary package scripts
+    args:
+      name: script
+      description: Script to run from your package.json
+      generators:
+        cache:
+          cacheByDirectory: true
+        js:
+          postProcess: 3
+        script:
+          - bash
+          - -c
+          - until [[ -f package.json ]] || [[ $PWD = '/' ]]; do cd ..; done; cat package.json
+      filterStrategy: fuzzy
     options:
       - name:
-          - -l
-          - --long
-        description: Show extended information
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - --workspaces
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --if-present
+        description: If true, npm will not exit with an error code when run is invoked for a script that isn't defined in the scripts section of package.json
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
+      - name: --script-shell
+        description: The shell to use for scripts run with the npm exec, npm run and npm init <package-spec> commands
+        args:
+          name: script-shell
+      - name: --silent
+        description: ""
+      - name: "--"
+        args:
+          name: args
+          isVariadic: true
+  - name: sbom
+    description: Generate a Software Bill of Materials (SBOM)
+    options:
+      - name: --omit
+        description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
+        args:
+          name: omit
+          suggestions:
+            - dev
+            - optional
+            - peer
+      - name: --package-lock-only
+        description: If set to true, the current operation will only use the package-lock.json, ignoring node_modules
+      - name: --sbom-format
+        description: SBOM format to use when generating SBOMs
+        args:
+          name: sbom-format
+      - name: --sbom-type
+        description: The type of package described by the generated SBOM. For SPDX, this is the value for the primaryPackagePurpose field
+        args:
+          name: sbom-type
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace-name
+      - name: --workspaces
+        description: Set to true to run the command in the context of **all** configured workspaces
+  - name:
+      - search
+      - find
+      - s
+      - se
+    description: Search for packages
+    args:
+      name: search terms
+      isVariadic: true
+    options:
       - name: --json
-        description: Show output in json format
+        description: Whether or not to output JSON data, rather than the normal output
       - name: --color
-        description: Show colors
+        description: If false, never shows colors
         args:
           name: always
           description: Always show colors
+          isOptional: true
           suggestions:
-            - always
+            - name: always
         exclusiveOn:
           - --no-color
-      - name: --no-color
-        description: Do not show colors
-        exclusiveOn:
-          - --color
       - name:
           - -p
           - --parseable
         description: Output parseable results from commands that write to standard output
-      - name: --no-description
-        description: Do not show descriptions
+      - name: --description
+        description: Show the description in npm search
+      - name: --searchlimit
+        description: Number of items to limit search results to
+        args:
+          name: searchlimit
       - name: --searchopts
         description: Space-separated options that are always passed to search
         args:
@@ -1135,68 +2033,39 @@ subcommands:
         exclusiveOn:
           - --prefer-online
           - --prefer-offline
-    args:
-      name: search terms
-      isVariadic: true
+      - name:
+          - -l
+          - --long
+        description: Show extended information
+      - name: --no-color
+        description: Do not show colors
+        exclusiveOn:
+          - --color
+      - name: --no-description
+        description: Do not show descriptions
   - name: set
-    description: Sets the config key to the value
-  - name: set-script
-    description: Set tasks in the scripts section of package.json
+    description: Set a value in the npm configuration
     options:
       - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
       - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      - name: script
-        description: Name of the task to be added to the scripts section of package.json
-      - name: command
-        description: Command to run when script is called
-  - name: shrinkwrap
-    description: Lock down dependency versions for publication
-  - name: star
-    description: Mark your favorite packages
-    options:
-      - name: --registry
-        description: The base URL of the npm registry
+          - -L
+          - --location
+        description: When passed to npm config this refers to which config file to use
         args:
-          name: registry
-      - name: --no-unicode
-        description: Do not use unicode characters in the tree output
-    args:
-      name: pkg
-      description: Package to mark as favorite
-  - name: stars
-    description: View packages marked as favorites
-    options:
-      - name: --registry
-        description: The base URL of the npm registry
-        args:
-          name: registry
-    args:
-      name: user
-      description: View packages marked as favorites by <user>
-      isOptional: true
+          name: location
   - name: start
     description: Start a package
     options:
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
       - name: --script-shell
-        description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+        description: The shell to use for scripts run with the npm exec, npm run and npm init <package-spec> commands
         args:
           name: script-shell
-      - name: --
+      - name: "--"
         args:
           name: arg
           description: Arguments to be passed to the start script
@@ -1206,17 +2075,34 @@ subcommands:
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
       - name: --script-shell
-        description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+        description: The shell to use for scripts run with the npm exec, npm run and npm init <package-spec> commands
         args:
           name: script-shell
-      - name: --
+      - name: "--"
         args:
           name: arg
           description: Arguments to be passed to the stop script
   - name: team
     description: Manage organization teams and team memberships
+    options:
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name:
+          - -p
+          - --parseable
+        description: Output parseable results from commands that write to standard output
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
     subcommands:
       - name: create
+        args:
+          name: scope:team
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -1226,21 +2112,22 @@ subcommands:
             description: One-time password from a two-factor authenticator
             args:
               name: otp
-        args:
-          name: scope:team
       - name: destroy
-        options:
-          - name: --registry
-            description: The base URL of the npm registry
-            args:
-              name: registry
-          - name: --otp
-            description: One-time password from a two-factor authenticator
-            args:
-              name: otp
         args:
           name: scope:team
+        options:
+          - name: --registry
+            description: The base URL of the npm registry
+            args:
+              name: registry
+          - name: --otp
+            description: One-time password from a two-factor authenticator
+            args:
+              name: otp
       - name: add
+        args:
+          - name: scope:team
+          - name: user
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -1250,10 +2137,10 @@ subcommands:
             description: One-time password from a two-factor authenticator
             args:
               name: otp
-        args:
-          - name: scope:team
-          - name: user
       - name: rm
+        args:
+          - name: scope:team
+          - name: user
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -1263,10 +2150,9 @@ subcommands:
             description: One-time password from a two-factor authenticator
             args:
               name: otp
-        args:
-          - name: scope:team
-          - name: user
       - name: ls
+        args:
+          name: scope|scope:team
         options:
           - name: --registry
             description: The base URL of the npm registry
@@ -1278,8 +2164,6 @@ subcommands:
               - -p
               - --parseable
             description: Output parseable results from commands that write to standard output
-        args:
-          name: scope|scope:team
   - name:
       - test
       - tst
@@ -1289,11 +2173,79 @@ subcommands:
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
       - name: --script-shell
-        description: The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+        description: The shell to use for scripts run with the npm exec, npm run and npm init <package-spec> commands
         args:
           name: script-shell
   - name: token
     description: Manage your authentication tokens
+    options:
+      - name: --name
+        description: When creating a Granular Access Token with npm token create, this sets the name/description for the token
+        args:
+          name: name
+      - name: --token-description
+        description: Description text for the token when using npm token create
+        args:
+          name: token-description
+      - name: --expires
+        description: When creating a Granular Access Token with npm token create, this sets the expiration in days
+        args:
+          name: expires
+      - name: --packages
+        description: When creating a Granular Access Token with npm token create, this limits the token access to specific packages
+        isRepeatable: true
+        args:
+          name: packages
+      - name: --packages-all
+        description: When creating a Granular Access Token with npm token create, grants the token access to all packages instead of limiting to specific packages
+      - name: --scopes
+        description: When creating a Granular Access Token with npm token create, this limits the token access to specific scopes
+        isRepeatable: true
+        args:
+          name: scopes
+      - name: --orgs
+        description: When creating a Granular Access Token with npm token create, this limits the token access to specific organizations
+        isRepeatable: true
+        args:
+          name: orgs
+      - name: --packages-and-scopes-permission
+        description: When creating a Granular Access Token with npm token create, sets the permission level for packages and scopes
+        args:
+          name: packages-and-scopes-permission
+          suggestions:
+            - read-only
+            - read-write
+            - read-write-stage-only
+            - no-access
+      - name: --orgs-permission
+        description: When creating a Granular Access Token with npm token create, sets the permission level for organizations
+        args:
+          name: orgs-permission
+          suggestions:
+            - read-only
+            - read-write
+            - no-access
+      - name: --cidr
+        description: This is a list of CIDR address to be used when configuring limited access tokens with the npm token create command
+        isRepeatable: true
+        args:
+          name: cidr
+      - name: --bypass-2fa
+        description: When creating a Granular Access Token with npm token create, setting this to true will allow the token to bypass two-factor authentication
+      - name: --password
+        description: Password for authentication
+        args:
+          name: password
+      - name: --registry
+        description: The base URL of the npm registry
+        args:
+          name: registry
+      - name: --otp
+        description: This is a one-time password from a two-factor authenticator
+        args:
+          name: otp
+      - name: --read-only
+        description: This is used to mark a token as unable to publish when configuring limited access tokens with the npm token create command
     subcommands:
       - name: list
         description: Shows a table of all active authentication tokens
@@ -1311,72 +2263,40 @@ subcommands:
             description: This is used to mark a token as unable to publish when configuring limited access tokens with the npm token create command
           - name: --cidr
             description: This is a list of CIDR address to be used when configuring limited access tokens with the npm token create command
+            isRepeatable: true
             args:
               name: cidr
-            isRepeatable: true
       - name: revoke
         description: Immediately removes an authentication token from the registry. You will no longer be able to use it
         args:
           name: idtoken
-    options:
-      - name: --registry
-        description: The base URL of the npm registry
-        args:
-          name: registry
-      - name: --otp
-        description: One-time password from a two-factor authenticator
-        args:
-          name: otp
-  - name: uninstall
-    description: Uninstall a package
-    options:
-      - name:
-          - -S
-          - --save
-        description: Package will be removed from your dependencies
-      - name:
-          - -D
-          - --save-dev
-        description: Package will appear in your `devDependencies`
-      - name:
-          - -O
-          - --save-optional
-        description: Package will appear in your `optionalDependencies`
-      - name: --no-save
-        description: Prevents saving to `dependencies`
-      - name: -g
-        description: Uninstall global package
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isVariadic: true
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
+  - name: undeprecate
+    description: Undeprecate a version of a package
   - name:
-      - r
+      - uninstall
+      - unlink
+      - remove
       - rm
-    description: Uninstall a package
+      - r
+      - un
+    description: Remove a package
+    args:
+      name: package
+      isVariadic: true
+      generators:
+        js:
+          custom: 5
+          trigger: 4
+      filterStrategy: fuzzy
     options:
       - name:
           - -S
           - --save
-        description: Package will be removed from your dependencies
+        description: Save installed packages to a package.json file as dependencies
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
       - name:
           - -D
           - --save-dev
@@ -1387,8 +2307,6 @@ subcommands:
         description: Package will appear in your `optionalDependencies`
       - name: --no-save
         description: Prevents saving to `dependencies`
-      - name: -g
-        description: Uninstall global package
       - name:
           - -w
           - --workspace
@@ -1403,150 +2321,22 @@ subcommands:
           - -ws
           - --workspaces
         description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isVariadic: true
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
-  - name: un
-    description: Uninstall a package
-    options:
-      - name:
-          - -S
-          - --save
-        description: Package will be removed from your dependencies
-      - name:
-          - -D
-          - --save-dev
-        description: Package will appear in your `devDependencies`
-      - name:
-          - -O
-          - --save-optional
-        description: Package will appear in your `optionalDependencies`
-      - name: --no-save
-        description: Prevents saving to `dependencies`
-      - name: -g
-        description: Uninstall global package
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isVariadic: true
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
-  - name: remove
-    description: Uninstall a package
-    options:
-      - name:
-          - -S
-          - --save
-        description: Package will be removed from your dependencies
-      - name:
-          - -D
-          - --save-dev
-        description: Package will appear in your `devDependencies`
-      - name:
-          - -O
-          - --save-optional
-        description: Package will appear in your `optionalDependencies`
-      - name: --no-save
-        description: Prevents saving to `dependencies`
-      - name: -g
-        description: Uninstall global package
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isVariadic: true
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
-  - name: unlink
-    description: Uninstall a package
-    options:
-      - name:
-          - -S
-          - --save
-        description: Package will be removed from your dependencies
-      - name:
-          - -D
-          - --save-dev
-        description: Package will appear in your `devDependencies`
-      - name:
-          - -O
-          - --save-optional
-        description: Package will appear in your `optionalDependencies`
-      - name: --no-save
-        description: Prevents saving to `dependencies`
-      - name: -g
-        description: Uninstall global package
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: package
-      isVariadic: true
-      generators:
-        js:
-          custom: 5
-          trigger: 4
-      filterStrategy: fuzzy
   - name: unpublish
     description: Remove a package from the registry
+    args:
+      name: "[<@scope>/]<pkg>[@<version>]"
     options:
       - name: --dry-run
         description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
       - name:
           - -f
           - --force
-        description: Allow unpublishing all versions of a published package. Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input
+        description: Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input
       - name:
           - -w
           - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
         args:
           name: workspace
           isVariadic: true
@@ -1554,65 +2344,105 @@ subcommands:
             js:
               custom: 2
       - name:
-          - -ws
           - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-    args:
-      name: "[<@scope>/]<pkg>[@<version>]"
-  - name: unstar
-    description: Remove an item from your favorite packages
-    options:
-      - name: --registry
-        description: The base URL of the npm registry
-        args:
-          name: registry
-      - name: --otp
-        description: One-time password from a two-factor authenticator
-        args:
-          name: otp
-      - name: --no-unicode
-        description: Do not use unicode characters in the tree output
-    args:
-      name: pkg
-      description: Package to unmark as favorite
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
   - name:
       - update
-      - upgrade
+      - u
       - up
-    description: Update a package
+      - upgrade
+    description: Update packages
     options:
-      - name: -g
-        description: Update global package
-      - name: --global-style
-        description: Causes npm to install the package into your local node_modules folder with the same layout it uses with the global node_modules folder
+      - name:
+          - -S
+          - --save
+        description: Save installed packages to a package.json file as dependencies
+      - name:
+          - -g
+          - --global
+        description: Operates in "global" mode, so that packages are installed into the prefix folder instead of the current working directory
+      - name: --install-strategy
+        description: Sets the strategy for installing packages in node_modules
+        args:
+          name: install-strategy
+          suggestions:
+            - hoisted
+            - nested
+            - shallow
+            - linked
       - name: --legacy-bundling
-        description: Causes npm to install the package such that versions of npm prior to 1.4, such as the one included with node 0.8, can install the package
-      - name: --strict-peer-deps
-        description: If set to true, and --legacy-peer-deps is not set, then any conflicting peerDependencies will be treated as an install failure
-      - name: --no-package-lock
-        description: Ignores package-lock.json files when installing
+        description: Instead of hoisting package installs in node_modules, install packages in the same manner that they are depended on
+        deprecated: true
+      - name: --global-style
+        description: Only install direct dependencies in the top level node_modules, but hoist on deeper dependencies
+        deprecated: true
       - name: --omit
         description: Dependency types to omit from the installation tree on disk
+        isRepeatable: true
         args:
           name: Package type
+          default: dev
           suggestions:
+            - name: dev
+            - name: optional
+            - name: peer
+      - name: --include
+        description: Option that allows for defining which types of dependencies to install
+        isRepeatable: true
+        args:
+          name: include
+          suggestions:
+            - prod
             - dev
             - optional
             - peer
-          default: dev
-        isRepeatable: 3
+      - name: --strict-peer-deps
+        description: If set to true, and --legacy-peer-deps is not set, then _any_ conflicting peerDependencies will be treated as an install failure, even if npm could reasonably guess the appropriate resolution based on non-peer dependency relationships
+      - name: --package-lock
+        description: If set to false, then ignore package-lock.json files when installing
+      - name: --foreground-scripts
+        description: Run all build scripts (ie, preinstall, install, and postinstall) scripts for installed packages in the foreground process, sharing standard input, output, and error with the main npm process
       - name: --ignore-scripts
         description: If true, npm does not run scripts specified in package.json files
+      - name: --allow-scripts
+        description: Comma-separated list of packages whose install-time lifecycle scripts (preinstall, install, postinstall, and prepare for non-registry dependencies) are allowed to run
+        isRepeatable: true
+        args:
+          name: package-list
+      - name: --strict-allow-scripts
+        description: "If true, turn the install-script policy from a warning into a hard error: any dependency with install scripts that is not covered by allowScripts will fail the install instead of being blocked with a warning"
+      - name: --dangerously-allow-all-scripts
+        description: If true, bypass the allowScripts policy entirely and run every dependency install script regardless of whether it was approved or denied
+      - name: --audit
+        description: When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+      - name: --before
+        description: If passed to npm install, will rebuild the npm tree such that only versions that were available **on or before** the given date are installed
+        args:
+          name: date
+      - name: --min-release-age
+        description: If set, npm will build the npm tree such that only versions that were available more than the given number of days ago will be installed
+        args:
+          name: days
+      - name: --min-release-age-exclude
+        description: A list of package names or minimatch glob patterns that are exempt from the min-release-age (and before) filter
+        isRepeatable: true
+        args:
+          name: pkg|glob
+      - name: --bin-links
+        description: Tells npm to create symlinks (or .cmd shims on Windows) for package executables
+      - name: --fund
+        description: When "true" displays the message at the end of each npm install acknowledging the number of dependencies looking for funding
+      - name: --dry-run
+        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
+      - name: --no-package-lock
+        description: Ignores package-lock.json files when installing
       - name: --no-audit
         description: Submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
       - name: --no-bin-links
         description: Tells npm to not create symlinks (or .cmd shims on Windows) for package executables
       - name: --no-fund
         description: Hides the message at the end of each npm install acknowledging the number of dependencies looking for funding
-      - name: --save
-        description: Update the semver values of direct dependencies in your project package.json
-      - name: --dry-run
-        description: Indicates that you don't want npm to make any changes and that it should only report what it would have done
       - name:
           - -w
           - --workspace
@@ -1630,45 +2460,29 @@ subcommands:
   - name: version
     description: Bump a package version
     options:
-      - name:
-          - -w
-          - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
-        args:
-          name: workspace
-          isVariadic: true
-          generators:
-            js:
-              custom: 2
-      - name:
-          - -ws
-          - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
-      - name: --json
-        description: Show output in json format
       - name: --allow-same-version
         description: Prevents throwing an error when npm version is used to set the new version to the same value as the current version
-      - name: --no-commit-hooks
-        description: Do not run git commit hooks when using the npm version command
-      - name: --no-git-tag-version
-        description: Do not tag the commit when using the npm version command
+      - name: --commit-hooks
+        description: Run git commit hooks when using the npm version command
+      - name: --git-tag-version
+        description: Tag the commit when using the npm version command
+      - name: --json
+        description: Whether or not to output JSON data, rather than the normal output
       - name: --preid
-        description: The "prerelease identifier" to use as a prefix for the "prerelease" part of a semver. Like the rc in 1.2.0-rc.8
+        description: The "prerelease identifier" to use as a prefix for the "prerelease" part of a semver
         args:
           name: prerelease-id
       - name: --sign-git-tag
         description: If set to true, then the npm version command will tag the version using -s to add a signature
-  - name:
-      - view
-      - v
-      - info
-      - show
-    description: View registry info
-    options:
+      - name:
+          - -S
+          - --save
+        description: Save installed packages to a package.json file as dependencies
       - name:
           - -w
           - --workspace
-        description: Enable running a command in the context of the configured workspaces of the current project
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
         args:
           name: workspace
           isVariadic: true
@@ -1676,11 +2490,45 @@ subcommands:
             js:
               custom: 2
       - name:
-          - -ws
           - --workspaces
-        description: Enable running a command in the context of all the configured workspaces
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --workspaces-update
+        description: If set to true, the npm cli will run an update after operations that may possibly change the workspaces installed to the node_modules folder
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
+      - name: --ignore-scripts
+        description: If true, npm does not run scripts specified in package.json files
+      - name: --no-commit-hooks
+        description: Do not run git commit hooks when using the npm version command
+      - name: --no-git-tag-version
+        description: Do not tag the commit when using the npm version command
+  - name:
+      - view
+      - info
+      - show
+      - v
+    description: View registry info
+    options:
       - name: --json
-        description: Show output in json format
+        description: Whether or not to output JSON data, rather than the normal output
+      - name:
+          - -w
+          - --workspace
+        description: Enable running a command in the context of the configured workspaces of the current project while filtering by running only the workspaces defined by this configuration option
+        isRepeatable: true
+        args:
+          name: workspace
+          isVariadic: true
+          generators:
+            js:
+              custom: 2
+      - name:
+          - --workspaces
+          - -ws
+        description: Set to true to run the command in the context of **all** configured workspaces
+      - name: --include-workspace-root
+        description: Include the workspace root when workspaces are enabled for a command
   - name: whoami
     description: Display npm username
     options:
