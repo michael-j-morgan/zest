@@ -91,6 +91,13 @@ subcommands:
         description: "Host of the Tilt HTTP server"
         args:
           name: "host"
+      - name: "--port-forwards"
+        description: "Enable Kubernetes port-forwards to the local machine"
+        requiresSeparator: true
+        args:
+          name: "bool"
+          isOptional: true
+          suggestions: ["true", "false"]
   - name: "create"
     description: "Create a resource from a file or from stdin"
     options:
@@ -378,6 +385,13 @@ subcommands:
         description: "Host of the Tilt HTTP server"
         args:
           name: "host"
+      - name: "--port-forwards"
+        description: "Enable Kubernetes port-forwards to the local machine"
+        requiresSeparator: true
+        args:
+          name: "bool"
+          isOptional: true
+          suggestions: ["true", "false"]
   - name: "version"
     description: "Current Tilt version"
   - name: "wait"

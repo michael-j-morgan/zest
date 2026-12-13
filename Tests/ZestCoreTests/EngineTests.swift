@@ -69,6 +69,11 @@ import Testing
         #expect(engine.names("git checkout -C De").first == "Desktop/")
     }
 
+    @Test func localOptionShadowsPersistentOne() {
+        // `git clone` declares its own -C, so the inherited one is not offered too.
+        #expect(engine.names("git clone -") == ["-C"])
+    }
+
     @Test func showsOptionsWhenNothingElse() {
         #expect(engine.names("git commit ") == ["-m, --message", "--amend", "--format", "-C"])
     }

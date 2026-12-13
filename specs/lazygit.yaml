@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
-# lazygit. Written from pkg/app/entry_point.go in github.com/jesseduffield/lazygit.
+# lazygit. Written from pkg/app/entry_point.go in github.com/jesseduffield/lazygit (checked against v0.68.0).
 name: lazygit
 description: A simple terminal UI for git commands
 args:
@@ -26,6 +26,25 @@ options:
     args:
       name: path
       template: filepaths
+  - name: --line-range
+    description: With --filter, only log commits that change these lines, given as <start>,<end>
+    args:
+      name: start,end
+  - name: [-b, --blame]
+    description: Show the commit that last changed a line of a file, given as <path>:<line>
+    args:
+      name: path:line
+      template: filepaths
+  - name: --listen
+    description: Listen for requests from other lazygit processes at this Unix socket
+    args:
+      name: socket
+      template: filepaths
+  - name: --server
+    description: Don't start the UI, send a request to the lazygit listening at this Unix socket
+    args:
+      name: socket
+      template: filepaths
   - name: [-w, --work-tree]
     description: Like git's --work-tree
     args:
@@ -48,6 +67,16 @@ options:
       template: folders
   - name: [-ucf, --use-config-file]
     description: Comma-separated list of config files to use
+    args:
+      name: files
+      template: filepaths
+  - name: --base-config-file
+    description: Comma-separated config files that the user's config files can override
+    args:
+      name: files
+      template: filepaths
+  - name: --override-config-file
+    description: Comma-separated config files that override all other config files
     args:
       name: files
       template: filepaths

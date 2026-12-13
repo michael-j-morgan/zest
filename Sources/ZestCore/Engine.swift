@@ -169,7 +169,14 @@ public final class Engine: @unchecked Sendable {
         var pendingOption: Option?
         var endOfOptions = false
 
-        var options: [Option] { (node.options ?? []) + persistent }
+        /// The node's own options, then inherited persistent ones. A local option shadows an
+        /// inherited one that shares any of its names, as it does in the CLIs themselves.
+        var options: [Option] {
+            let local = node.options ?? []
+            guard !persistent.isEmpty, !local.isEmpty else { return local + persistent }
+            let localNames = Set(local.flatMap(\.name.all))
+            return local + persistent.filter { !$0.name.all.contains(where: localNames.contains) }
+        }
     }
 
     private func completeCommand(words: [Token], current: Token, request: CompletionRequest, into c: inout Collector) {

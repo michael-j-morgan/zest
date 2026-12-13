@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
-# Jujutsu (jj). Generated from cli/tests/cli-reference@.md.snap in github.com/jj-vcs/jj.
+# Jujutsu (jj). Generated from cli/tests/cli-reference@.md.snap in github.com/jj-vcs/jj (checked against v0.48.0).
 name: jj
 description: "Jujutsu, a Git-compatible version control system"
 options:
@@ -229,7 +229,8 @@ subcommands:
                 script: "jj log --no-graph --quiet -r 'ancestors(@, 20) | bookmarks()' -T 'change_id.shortest(8) ++ \"\\t\" ++ coalesce(description.first_line(), \"(no description)\") ++ \"\\n\"' 2>/dev/null"
                 descriptionSeparator: "	"
           - name: ["-B", "--allow-backwards"]
-            description: "Allow moving bookmarks backwards or sideways"
+            description: "No-op: bookmarks now always move backwards or sideways"
+            deprecated: true
       - name: ["rename", "r"]
         description: "Rename old bookmark name to new bookmark name"
         args:
@@ -259,7 +260,8 @@ subcommands:
                 script: "jj log --no-graph --quiet -r 'ancestors(@, 20) | bookmarks()' -T 'change_id.shortest(8) ++ \"\\t\" ++ coalesce(description.first_line(), \"(no description)\") ++ \"\\n\"' 2>/dev/null"
                 descriptionSeparator: "	"
           - name: ["-B", "--allow-backwards"]
-            description: "Allow moving the bookmark backwards or sideways"
+            description: "No-op: bookmarks now always move backwards or sideways"
+            deprecated: true
       - name: ["track", "t"]
         description: "Start tracking given remote bookmarks"
         args:
@@ -532,6 +534,8 @@ subcommands:
             script: "jj bookmark list --quiet -T 'name ++ \"\\n\"' 2>/dev/null"
       - name: "--restore-descendants"
         description: "Preserve the content (not the diff) when rebasing descendants"
+      - name: "--keep-changes"
+        description: "Keep any changes made by the command, even on failure"
   - name: "duplicate"
     description: "Create new changes with the same content as existing ones"
     args:

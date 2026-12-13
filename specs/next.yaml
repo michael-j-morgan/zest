@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
-# Next.js CLI. Generated from docs/01-app/03-api-reference/06-cli/next.mdx in github.com/vercel/next.js.
+# Next.js CLI. Generated from docs/01-app/03-api-reference/06-cli/next.mdx in github.com/vercel/next.js (v16.5.1).
 name: next
 description: The React framework for the web
 options:
@@ -109,6 +109,8 @@ subcommands:
           name: "keepAliveTimeout"
       - name: "--experimental-cpu-prof"
         description: "Enables CPU profiling using V8's inspector"
+      - name: "--experimental-new-server"
+        description: "Uses the experimental Switchyard server"
   - name: "info"
     description: "Prints relevant details about the current system which can be used to report Next.js bugs"
     options:
@@ -149,6 +151,12 @@ subcommands:
         args:
           name: "type"
           suggestions: [security, latest, experimental-future]
+      - name: "--ci"
+        description: "Set up scheduled upgrades on GitHub"
+        args:
+          name: "policy"
+          isOptional: true
+          suggestions: [security, latest]
   - name: "analyze"
     description: "Analyzes bundle output using Turbopack"
     args:
@@ -186,3 +194,51 @@ subcommands:
             args:
               name: "directory"
               template: filepaths
+  - name: "experimental-request-insights"
+    description: "Inspects recent App Router request timelines from a running development server"
+    subcommands:
+      - name: ["list", "ls"]
+        description: "Lists recent requests"
+        args:
+          name: directory
+          isOptional: true
+          template: folders
+        options:
+          - name: "--url"
+            description: "Override automatic discovery with the running development server's URL"
+            args:
+              name: "url"
+          - name: "--json"
+            description: "Output request summaries as JSON"
+          - name: "--route"
+            description: "Match a route template or request URL pathname"
+            args:
+              name: "route"
+          - name: "--sort"
+            description: "Order by newest (default) or start time"
+            args:
+              name: "order"
+              suggestions: [newest, start]
+          - name: "--limit"
+            description: "Maximum number of requests to return"
+            args:
+              name: "count"
+      - name: "get"
+        description: "Inspects one request"
+        args:
+          - name: request-id
+          - name: directory
+            isOptional: true
+            template: folders
+        options:
+          - name: "--url"
+            description: "Override automatic discovery with the running development server's URL"
+            args:
+              name: "url"
+          - name: "--json"
+            description: "Output the complete request, including span attributes, as JSON"
+          - name: "--kind"
+            description: "Select request or instant-insights when both share an ID"
+            args:
+              name: "kind"
+              suggestions: [request, instant-insights]

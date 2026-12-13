@@ -27,6 +27,9 @@ subcommands:
   - name: clone
     description: Clone a repository
     args: { name: repo }
+    options:
+      - name: -C
+        description: A local option that shadows the persistent -C
   - name: secret
     hidden: true
 options:
