@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.11 — 2026-12-13
+
+- Suggestions for Grok Build and Kiro CLI. Grok Build (`grok`) is the CLI Cursor's agent became
+  on 30 November, and Kiro CLI (`kiro-cli`) replaces the Amazon Q CLI. `cursor-agent` and `agent`
+  still work and gain `update --channel` and the new worker options; `cursor agent` now uses the
+  `cursor-agent` spec.
+- AI coding agents are up to date with their latest versions. Claude Code (daemon,
+  remote-control, self-hosted-runner, more `mcp` subcommands), Codex (remote-control,
+  git-credential, `exec fork` and `exec review`; `apply` and `cloud` are gone, as in Codex),
+  Gemini CLI, opencode (rewritten for opencode 2), goose (roam, gateway, schedule, doctor), Amp
+  (thread import, multiplayer, remote MCP servers, permissions), llm (`logs` subcommands) and
+  ollama (`launch`, `signin`, and `--think` and `--ask` for `run`).
+- Popular tools are up to date too. gh 2.107 (675 new options and subcommands), docker 29 with
+  the Docker Desktop plugins, kubectl (now with its global options, such as `--context` and
+  `-n`), npm 12, uv 0.13, mise, jj, lazygit, next, tilt and watchexec.
+- An option is no longer suggested twice when a subcommand redefines an inherited one. For
+  example, `kubectl create clusterrolebinding --user`.
+
 ## 0.1.10 — 2026-12-12
 
 - zest works in the Rex terminal. Before, the popup never opened there; now it opens under the
