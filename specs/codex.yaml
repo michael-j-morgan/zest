@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
-# OpenAI Codex CLI. Written from codex-rs/cli and codex-rs/utils/cli in github.com/openai/codex.
+# OpenAI Codex CLI. Written from codex-rs/cli and codex-rs/utils/cli in github.com/openai/codex
+# (checked against rust-v0.177.4, December 2026).
 name: codex
 description: OpenAI's coding agent in the terminal
 args:
@@ -18,7 +19,8 @@ options:
       name: profile
   - &config
     name: [-c, --config]
-    description: Override a config.toml value, e.g. model="o3"
+    description: Deprecated. Override a legacy config.toml key; prefer a dedicated flag
+    deprecated: true
     isRepeatable: true
     args:
       name: key=value
@@ -86,6 +88,41 @@ options:
   - &worktree
     name: --worktree
     description: Run the session in a new managed Git worktree
+  - &bypassHookTrust
+    name: --dangerously-bypass-hook-trust
+    description: Run enabled hooks without persisted hook trust. Dangerous
+  - &cloud
+    name: --cloud
+    description: Open the session on Codex Cloud
+  - &cloudEnv
+    name: --env
+    description: Saved Cloud environment to use with --cloud
+    args:
+      name: env-id
+  - &remote
+    name: --remote
+    description: Connect to a remote app server (ws://, wss:// or unix://)
+    args:
+      name: addr
+  - &remoteAuth
+    name: --remote-auth-token-env
+    description: Environment variable holding the remote server's bearer token
+    args:
+      name: env-var
+  - &enableFeature
+    name: --enable
+    description: Enable a feature for this run
+    isRepeatable: true
+    args:
+      name: feature
+  - &disableFeature
+    name: --disable
+    description: Disable a feature for this run
+    isRepeatable: true
+    args:
+      name: feature
+  - name: --no-daemon
+    description: Run without the shared background server
   - name: --search
     description: Enable live web search
   - name: --no-alt-screen
@@ -116,7 +153,14 @@ subcommands:
       - *oss
       - *localProvider
       - *worktree
+      - *bypassHookTrust
       - *strictConfig
+      - *cloud
+      - *cloudEnv
+      - *remote
+      - *remoteAuth
+      - *enableFeature
+      - *disableFeature
       - name: --json
         description: Print events to stdout as JSON lines
       - name: [-o, --output-last-message]
@@ -135,6 +179,19 @@ subcommands:
         description: Don't save session files
       - name: --ignore-user-config
         description: Don't load $CODEX_HOME/config.toml
+      - name: --ignore-rules
+        description: Don't load user or project execpolicy .rules files
+      - &trust
+        name: --trust
+        description: Trust this project for future chats, including MCP commands outside the sandbox
+      - name: --thread-source
+        description: Source classification for new or forked threads
+        args:
+          name: source
+      - name: --cyber-access-program
+        description: Request an experimental Cyber access program for this turn
+        args:
+          name: program
       - name: --color
         description: Color output
         args:
@@ -143,11 +200,56 @@ subcommands:
     subcommands:
       - name: resume
         description: Resume a previous session non-interactively
+        args:
+          - name: session
+            description: Session id or name
+            isOptional: true
+          - name: prompt
+            isOptional: true
         options:
           - name: --last
             description: Resume the most recent session
+          - name: --all
+            description: Show sessions from all folders
+          - *image
+      - name: fork
+        description: Fork a previous session into a new one non-interactively
+        args:
+          - name: session
+            description: Session id or name
+          - name: prompt
+            isOptional: true
+        options:
+          - *image
+      - name: review
+        description: Run a code review against the current repository
+        args:
+          name: prompt
+          description: Custom review instructions
+          isOptional: true
+        options:
+          - name: --uncommitted
+            description: Review staged, unstaged and untracked changes
+          - name: --base
+            description: Review the changes against this branch
+            args:
+              name: branch
+              generators:
+                script: git branch --format='%(refname:short)'
+          - name: --commit
+            description: Review the changes introduced by a commit
+            args:
+              name: sha
+          - name: --title
+            description: Commit title to show in the review summary (with --commit)
+            args:
+              name: title
   - name: review
     description: Run a code review non-interactively
+    args:
+      name: prompt
+      description: Custom review instructions
+      isOptional: true
     options:
       - name: --uncommitted
         description: Review staged, unstaged and untracked changes
@@ -161,6 +263,12 @@ subcommands:
         description: Review the changes introduced by a commit
         args:
           name: sha
+      - name: --title
+        description: Commit title to show in the review summary (with --commit)
+        args:
+          name: title
+      - *trust
+      - *strictConfig
   - name: resume
     description: Resume a previous interactive session
     args:
@@ -174,6 +282,8 @@ subcommands:
         description: Show sessions from all folders
       - name: --include-non-interactive
         description: Include sessions from codex exec
+      - *remote
+      - *remoteAuth
   - name: fork
     description: Fork a previous interactive session
     args:
@@ -191,6 +301,8 @@ subcommands:
         description: Read an API key from stdin
       - name: --device-auth
         description: Sign in with a device code
+      - name: --with-access-token
+        description: Read an access token from stdin
     subcommands:
       - name: status
         description: Show the login status
@@ -225,6 +337,23 @@ subcommands:
             description: URL of a streamable HTTP server
             args:
               name: url
+          - name: --bearer-token-env-var
+            description: Environment variable holding a bearer token (HTTP servers)
+            args:
+              name: env-var
+          - name: --oauth-client-id
+            description: OAuth client ID to use for this server
+            args:
+              name: client-id
+          - name: --oauth-client-secret
+            description: OAuth client secret for the pre-registered client
+            args:
+              name: client-secret
+          - name: --oauth-client-registration
+            description: OAuth client-registration strategy for the first login
+            args:
+              name: strategy
+              suggestions: [auto, cimd, dcr]
       - name: remove
         description: Remove an MCP server
         args:
@@ -237,17 +366,33 @@ subcommands:
         description: Remove an MCP server's OAuth credentials
         args:
           name: name
-  - name: [apply, a]
-    description: Apply the latest diff from the agent to your working tree with git apply
-    args:
-      name: task
-      isOptional: true
-  - name: [cloud, cloud-tasks]
-    description: Browse Codex Cloud tasks and apply their changes locally
   - name: agents
     description: Open the agent command center to browse and switch sessions
+    options:
+      - *cloud
+      - *cloudEnv
+      - *remote
+      - *remoteAuth
+      - *cd
+      - name: --no-daemon
+        description: Run with an embedded app server
+      - name: --no-alt-screen
+        description: Run the interface inline, keeping the terminal's scrollback
   - name: queue
     description: Queue a message for an existing session
+    options:
+      - name: --thread
+        description: Session id or exact session name
+        args:
+          name: thread
+      - name: --message
+        description: Message text to queue
+        args:
+          name: text
+      - name: --resume
+        description: Try to resume the thread after queueing
+      - *remote
+      - *remoteAuth
   - name: archive
     description: Archive a saved session
     args:
@@ -260,26 +405,113 @@ subcommands:
     description: Permanently delete a saved session
     args:
       name: session
+    options:
+      - name: --force
+        description: Delete without asking (the session must be a UUID)
   - name: plugin
     description: Manage Codex plugins
+    subcommands:
+      - name: add
+        description: Install a plugin from a marketplace
+        args:
+          name: plugin[@marketplace]
+      - name: list
+        description: List plugins available from marketplaces
+      - name: remove
+        description: Uninstall a plugin and remove its cache
+        args:
+          name: plugin[@marketplace]
+      - name: marketplace
+        description: Add, list, upgrade or remove plugin marketplaces
+        subcommands:
+          - name: add
+            description: Add a marketplace
+          - name: list
+            description: List configured marketplaces
+          - name: upgrade
+            description: Upgrade marketplaces
+          - name: remove
+            description: Remove a marketplace
   - name: features
     description: Inspect feature flags
     subcommands:
       - name: list
         description: List feature flags and whether they are on
+      - name: enable
+        description: Enable a feature in config.toml
+        args:
+          name: feature
+      - name: disable
+        description: Disable a feature in config.toml
+        args:
+          name: feature
   - name: sandbox
     description: Run a command inside the Codex sandbox
+    args:
+      name: command
+      isCommand: true
+    options:
+      - *profile
+      - name: --permissions-profile
+        description: Named permissions profile from the active config
+        args:
+          name: profile
+      - name: [-C, --cd]
+        description: Working directory for the command
+        args:
+          name: dir
+          template: folders
+      - name: --include-managed-config
+        description: Include managed requirements when resolving the permissions profile
+      - name: --allow-unix-socket
+        description: Allow binding or connecting AF_UNIX sockets under this path
+        isRepeatable: true
+        args:
+          name: path
+          template: folders
+      - name: --log-denials
+        description: Print macOS sandbox denials after the command exits
     subcommands:
-      - name: [macos, seatbelt]
-        description: Run a command under the macOS Seatbelt sandbox
+      - name: uninstall
+        description: Remove the sandbox's installed components
+  - name: remote-control
+    description: "[experimental] Manage the app-server daemon with remote control enabled"
+    options:
+      - name: --json
+        description: Print JSON
+      - name: --no-daemon
+        description: Run an embedded app server in the foreground until Ctrl-C
+    subcommands:
+      - name: start
+        description: Start the daemon with remote control enabled
+      - name: stop
+        description: Stop the daemon
+      - name: pair
+        description: Print a short-lived manual pairing code
+  - name: git-credential
+    description: Supply the Codex login to Git's credential-helper protocol
+    args:
+      name: operation
+      suggestions: [get, store, erase, capability]
+  - name: execpolicy
+    description: Execpolicy tooling
+    subcommands:
+      - name: check
+        description: Check execpolicy files against a command
         args:
           name: command
-          isCommand: true
-      - name: [linux, landlock]
-        description: Run a command under the Linux sandbox
-        args:
-          name: command
-          isCommand: true
+          isVariadic: true
+        options:
+          - name: [-r, --rules]
+            description: Execpolicy rule file to evaluate
+            isRepeatable: true
+            args:
+              name: path
+              template: filepaths
+          - name: --pretty
+            description: Pretty-print the JSON output
+  - name: migrate-rollouts
+    description: Inspect or migrate legacy local sessions to paginated thread history
   - name: doctor
     description: Check the installation, config, login and runtime
   - name: update

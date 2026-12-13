@@ -1,17 +1,41 @@
 # Imported from withfig/autocomplete (MIT). You can edit this file; see docs/adding-a-command.md.
+# Brought up to date with cmd/cmd.go and cmd/launch in github.com/ollama/ollama (December 2026).
 name: ollama
-description: A command-line tool for managing and deploying machine learning models
+description: Large language model runner
 subcommands:
-  - name: serve
-    description: Start ollama
+  - name: [serve, start]
+    description: Start Ollama
   - name: create
-    description: Create a model from a Modelfile
+    description: Create a model
+    args:
+      name: model
     options:
-      - name: -f
-        description: Specify Modelfile
+      - name: [-f, --file]
+        description: Name of the Modelfile (default "Modelfile")
         args:
           name: filename
           template: filepaths
+      - name: [-q, --quantize]
+        description: Quantize safetensors model to this level (e.g. nvfp4)
+        args:
+          name: level
+      - name: --combine
+        description: Create a manifest list from comma-separated local models
+        args:
+          name: models
+          generators:
+            script:
+              - bash
+              - -c
+              - ollama ls | awk '!/NAME/ { print $1 }'
+            js:
+              postProcess: 0
+      - name: --draft-quantize
+        description: Quantize safetensors draft model to this level
+        args:
+          name: level
+      - name: --force
+        description: Continue local creation when MLX validation fails
   - name: show
     description: Show information for a model
     args:
@@ -23,22 +47,84 @@ subcommands:
           - ollama ls | awk '!/NAME/ { print $1 }'
         js:
           postProcess: 0
+    options:
+      - name: --license
+        description: Show license of a model
+      - name: --modelfile
+        description: Show Modelfile of a model
+      - name: --parameters
+        description: Show parameters of a model
+      - name: --template
+        description: Show template of a model
+      - name: --system
+        description: Show system message of a model
+      - name: [-v, --verbose]
+        description: Show detailed model information
   - name: run
     description: Run a model
-    options:
-      - name: --verbose
-        description: Enable verbose output
     args:
-      name: model
-      generators:
-        script:
-          - bash
-          - -c
-          - ollama ls | awk '!/NAME/ { print $1 }'
-        js:
-          postProcess: 0
+      - name: model
+        generators:
+          script:
+            - bash
+            - -c
+            - ollama ls | awk '!/NAME/ { print $1 }'
+          js:
+            postProcess: 0
+      - name: prompt
+        isOptional: true
+    options:
+      - name: --keepalive
+        description: Duration to keep a model loaded (e.g. 5m)
+        args:
+          name: duration
+      - name: --verbose
+        description: Show timings for response
+      - name: --insecure
+        description: Use an insecure registry
+      - name: --nowordwrap
+        description: Don't wrap words to the next line automatically
+      - name: --format
+        description: Response format (e.g. json)
+        args:
+          name: format
+          suggestions: [json]
+      - name: --think
+        description: "Enable thinking mode: true/false or high/medium/low for supported models"
+        requiresSeparator: true
+        args:
+          name: value
+          isOptional: true
+          suggestions: ["true", "false", high, medium, low]
+      - name: --hidethinking
+        description: Hide thinking output (if provided)
+      - name: --truncate
+        description: "For embedding models: truncate inputs exceeding context length"
+      - name: --dimensions
+        description: Truncate output embeddings to specified dimension (embedding models only)
+        args:
+          name: number
+      - name: --voice
+        description: Voice to speak with (speech models only)
+        args:
+          name: voice
+      - name: --ask
+        description: Ask a decision model a question, answered yes or no unless --choice or --level follow
+        isRepeatable: true
+        args:
+          name: question
+      - name: --choice
+        description: Add a label for the preceding --ask to choose from
+        isRepeatable: true
+        args:
+          name: label
+      - name: --level
+        description: Add a level to score the preceding --ask on, from lowest to highest
+        isRepeatable: true
+        args:
+          name: level
   - name: stop
-    description: Stop the ollama server
+    description: Stop a running model
     args:
       name: model
       generators:
@@ -50,27 +136,13 @@ subcommands:
           postProcess: 1
   - name: pull
     description: Pull a model from a registry
+    args:
+      name: model
+    options:
+      - name: --insecure
+        description: Use an insecure registry
   - name: push
     description: Push a model to a registry
-  - name:
-      - list
-      - ls
-    description: List models
-  - name: ps
-    description: List running models
-  - name: cp
-    description: Copy a model
-    args:
-      name: SOURCE
-      generators:
-        script:
-          - bash
-          - -c
-          - ollama ls | awk '!/NAME/ { print $1 }'
-        js:
-          postProcess: 0
-  - name: rm
-    description: Remove a model
     args:
       name: model
       generators:
@@ -80,38 +152,117 @@ subcommands:
           - ollama ls | awk '!/NAME/ { print $1 }'
         js:
           postProcess: 0
+    options:
+      - name: --insecure
+        description: Use an insecure registry
+  - name: signin
+    description: Sign in to ollama.com
+  - name: login
+    description: Sign in to ollama.com
+    hidden: true
+  - name: signout
+    description: Sign out from ollama.com
+  - name: logout
+    description: Sign out from ollama.com
+    hidden: true
+  - name: [list, ls]
+    description: List models
+  - name: ps
+    description: List running models
+  - name: cp
+    description: Copy a model
+    args:
+      - name: source
+        generators:
+          script:
+            - bash
+            - -c
+            - ollama ls | awk '!/NAME/ { print $1 }'
+          js:
+            postProcess: 0
+      - name: destination
+  - name: rm
+    description: Remove a model
+    args:
+      name: model
+      isVariadic: true
+      generators:
+        script:
+          - bash
+          - -c
+          - ollama ls | awk '!/NAME/ { print $1 }'
+        js:
+          postProcess: 0
+  - name: launch
+    description: Launch the Ollama menu or an integration
+    args:
+      - name: integration
+        isOptional: true
+        suggestions:
+          - name: claude
+            description: Anthropic's coding tool with subagents
+          - name: cline
+            description: Autonomous coding agent with parallel execution
+          - name: codex
+            description: OpenAI's open-source coding agent
+          - name: chatgpt
+            description: Use Ollama models in ChatGPT
+          - name: copilot
+            description: GitHub's AI coding agent for the terminal
+          - name: droid
+            description: Factory's coding agent across terminal and IDEs
+          - name: dsh
+            description: DeepSeek's open-source agent harness
+          - name: opencode
+            description: Anomaly's open-source coding agent
+          - name: omp
+            description: AI coding agent with IDE integration
+          - name: openclaw
+            description: Personal AI with 100+ skills
+          - name: pi
+            description: Minimal AI agent toolkit with plugin support
+          - name: pool
+            description: Poolside's software agent for enterprise development
+          - name: hermes
+            description: Self-improving AI agent built by Nous Research
+          - name: hermes-desktop
+            description: Desktop app for Hermes Agent by Nous Research
+          - name: qwen
+            description: Qwen's AI coding agent with tool use
+      - name: extra args
+        isOptional: true
+        isVariadic: true
+    options:
+      - name: [-m, --model]
+        description: Model to use
+        args:
+          name: model
+          generators:
+            script:
+              - bash
+              - -c
+              - ollama ls | awk '!/NAME/ { print $1 }'
+            js:
+              postProcess: 0
+      - name: --config
+        description: Configure without launching
+      - name: --restore
+        description: Restore an integration to its default profile
+      - name: [-y, --yes]
+        description: Automatically answer yes to confirmation prompts
   - name: help
     description: Help about any command
-    subcommands:
-      - name: serve
-        description: Start ollama
-      - name: create
-        description: Create a model from a Modelfile
-      - name: show
-        description: Show information for a model
-      - name: run
-        description: Run a model
-      - name: stop
-        description: Stop the ollama server
-      - name: pull
-        description: Pull a model from a registry
-      - name: push
-        description: Push a model to a registry
-      - name: list
-        description: List models
-      - name: ps
-        description: List running models
-      - name: cp
-        description: Copy a model
-      - name: rm
-        description: Remove a model
+    args:
+      name: command
+      isOptional: true
+      suggestions: [serve, create, show, run, stop, pull, push, signin, signout, list, ps, cp, rm, launch]
 options:
-  - name:
-      - --help
-      - -h
+  - name: [--help, -h]
     description: Show help for ollama
     isPersistent: true
-  - name:
-      - --version
-      - -v
+  - name: [--version, -v]
     description: Show version information
+  - name: --verbose
+    description: Show timings for response
+  - name: --nowordwrap
+    description: Don't wrap words to the next line automatically

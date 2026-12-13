@@ -1,0 +1,601 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
+# Grok Build CLI (formerly Cursor's agent CLI, merged with the Grok CLI on 30 November 2026).
+# Written from docs.grok.com/build (CLI reference, headless & scripting, sessions, worktrees, MCP,
+# sandbox, permissions, cloud send) and the clap definitions in github.com/xai-org/grok-build.
+name: grok
+description: Grok Build, SpaceXAI's coding agent in the terminal
+args:
+  name: prompt
+  description: Initial prompt for the interactive session
+  isOptional: true
+options:
+  - &cwd
+    name: --cwd
+    description: Working directory
+    args:
+      name: path
+      template: folders
+  - name: [-v, --version]
+    description: Print version
+  - name: [-h, --help]
+    description: Print help
+  - name: [-p, --single, --print]
+    description: Send one prompt, print the response and exit
+    args:
+      name: prompt
+  - name: --prompt-file
+    description: Read the single-turn prompt from a file
+    args:
+      name: path
+      template: filepaths
+  - name: --prompt-json
+    description: Single-turn prompt as JSON content blocks
+    args:
+      name: json
+  - name: --verbatim
+    description: Send the prompt exactly as given
+  - name: --output-format
+    description: Output format for headless mode
+    args:
+      name: format
+      suggestions:
+        - name: plain
+          description: Human-readable text
+        - name: json
+          description: One JSON object at the end
+        - name: streaming-json
+          description: Newline-delimited JSON events
+        - name: streaming-messages-json
+          description: Newline-delimited JSON in the Anthropic Messages format
+  - name: --include-partial-messages
+    description: Emit text and thinking deltas with --output-format streaming-messages-json
+  - name: --json-schema
+    description: Constrain the answer to JSON matching this schema (implies --output-format json)
+    args:
+      name: schema
+  - &model
+    name: [-m, --model]
+    description: Model ID to use
+    args:
+      name: model
+  - &effort
+    name: [--effort, --reasoning-effort]
+    description: Reasoning effort
+    args:
+      name: level
+      suggestions: [low, medium, high, xhigh, max]
+  - name: [-r, --resume]
+    description: Resume a session by ID or title, or the most recent if omitted
+    args:
+      name: session
+      isOptional: true
+  - name: [-c, --continue]
+    description: Continue the most recent session for the current directory
+  - name: [-s, --session-id]
+    description: Use this UUID for a new session
+    args:
+      name: uuid
+  - name: --fork-session
+    description: When resuming, fork into a new session ID
+  - name: --restore-code
+    description: Restore the resumed session's repository snapshot
+  - name: [-w, --worktree]
+    description: Start the session in a new git worktree
+    requiresSeparator: true
+    args:
+      name: name
+      isOptional: true
+  - name: [--ref, --worktree-ref]
+    description: Branch, tag or commit to base the worktree on
+    args:
+      name: ref
+  - &alwaysApprove
+    name: [--always-approve, --yolo, --dangerously-skip-permissions]
+    description: Auto-approve all tool executions
+  - name: --permission-mode
+    description: Permission mode for this session
+    args:
+      name: mode
+      suggestions:
+        - name: default
+          description: Ask for anything not already allowed
+        - name: acceptEdits
+          description: Accept file edits without asking
+        - name: auto
+          description: A classifier approves safe tool calls
+        - name: dontAsk
+          description: Deny tool calls that aren't pre-approved
+        - name: bypassPermissions
+          description: Approve every tool call
+        - name: plan
+          description: Plan without editing
+  - name: [--allow, --allowedTools]
+    description: Permission allow rule, e.g. "Bash(git *)"
+    isRepeatable: true
+    args:
+      name: rule
+  - name: [--deny, --disallowedTools]
+    description: Permission deny rule
+    isRepeatable: true
+    args:
+      name: rule
+  - name: --sandbox
+    description: Sandbox profile for filesystem and network access
+    args:
+      name: profile
+      suggestions:
+        - name: "off"
+          description: No sandbox
+        - name: workspace
+          description: Write only in the working directory, ~/.grok and temp
+        - name: devbox
+          description: For cloud devbox environments
+        - name: read-only
+          description: Write only to ~/.grok and temp, no network
+        - name: strict
+          description: Read and write only the working directory, no network
+  - name: [--rules, --append-system-prompt]
+    description: Extra rules appended to the system prompt
+    args:
+      name: text
+  - name: [--system-prompt-override, --system-prompt]
+    description: Replace the system prompt entirely
+    args:
+      name: text
+  - name: --tools
+    description: Built-in tools to allow (comma-separated)
+    args:
+      name: tools
+  - name: --disallowed-tools
+    description: Built-in tools to remove (comma-separated)
+    args:
+      name: tools
+  - name: --agent
+    description: Agent name or definition file
+    args:
+      name: name
+  - name: --agents
+    description: Inline subagent definitions as JSON
+    args:
+      name: json
+  - name: --max-turns
+    description: Maximum number of agent turns
+    args:
+      name: "n"
+  - name: --no-plan
+    description: Disable plan mode
+  - name: --no-subagents
+    description: Disable subagents
+  - name: --no-memory
+    description: Disable cross-session memory
+  - name: --experimental-memory
+    description: Enable cross-session memory
+  - name: --disable-web-search
+    description: Disable the web search and web fetch tools
+  - &pluginDir
+    name: --plugin-dir
+    description: Load a plugin from this directory for this run
+    isRepeatable: true
+    args:
+      name: dir
+      template: folders
+  - name: --no-alt-screen
+    description: Run inline instead of taking over the screen
+  - name: --minimal
+    description: Print finished blocks into the terminal's own scrollback
+  - name: --fullscreen
+    description: Use the fullscreen interface for this session
+  - &noAutoUpdate
+    name: --no-auto-update
+    description: Skip background update checks
+  - name: --oauth
+    description: Use OAuth when the welcome screen starts authentication
+  - name: --debug
+    description: Enable debug logging
+  - name: --debug-file
+    description: Write debug logs to a file
+    args:
+      name: file
+      template: filepaths
+subcommands:
+  - name: login
+    description: Sign in to Grok
+    options:
+      - name: --device-auth
+        description: Use device-code authentication for headless or remote machines
+      - name: --oauth
+        description: Use Grok OAuth via auth.x.ai
+  - name: logout
+    description: Sign out and clear cached credentials
+  - name: inspect
+    description: Show the rules, skills, plugins, hooks and MCP servers found for this directory
+    options:
+      - &json
+        name: --json
+        description: Print JSON
+  - name: models
+    description: List available models
+  - name: mcp
+    description: Manage MCP servers
+    subcommands:
+      - name: list
+        description: List configured MCP servers
+        options:
+          - *json
+      - name: add
+        description: Add or update an MCP server
+        args:
+          - name: name
+          - name: command-or-url
+            description: Command to launch, or the server's URL
+            isOptional: true
+          - name: args
+            description: Arguments for the server command, after --
+            isOptional: true
+            isVariadic: true
+        options:
+          - name: [-t, --transport]
+            description: Transport type
+            args:
+              name: transport
+              suggestions:
+                - name: stdio
+                  description: Launch a local process
+                - name: http
+                  description: Remote server over streamable HTTP
+                - name: sse
+                  description: Remote server over Server-Sent Events
+          - &mcpScope
+            name: [-s, --scope]
+            description: Config to write to
+            args:
+              name: scope
+              suggestions:
+                - name: user
+                  description: ~/.grok/config.toml, for all projects
+                - name: project
+                  description: ./.grok/config.toml, shared with the repository
+          - name: [-e, --env]
+            description: Environment variable for the server process
+            isRepeatable: true
+            args:
+              name: KEY=value
+          - name: [-H, --header]
+            description: HTTP header for a remote server
+            isRepeatable: true
+            args:
+              name: "name: value"
+      - name: remove
+        description: Remove an MCP server
+        args:
+          name: name
+        options:
+          - *mcpScope
+      - name: enable
+        description: Enable an MCP server
+        args:
+          name: name
+      - name: disable
+        description: Disable an MCP server
+        args:
+          name: name
+      - name: doctor
+        description: Diagnose MCP configuration and connectivity
+        args:
+          name: name
+          isOptional: true
+        options:
+          - *json
+  - name: plugin
+    description: Manage plugins and marketplace sources
+    subcommands:
+      - name: list
+        description: List installed plugins
+        options:
+          - *json
+          - name: --available
+            description: Include plugins from marketplace sources (needs --json)
+      - name: install
+        description: Install a plugin from a git URL, user/repo or a local path
+        args:
+          name: source
+          template: folders
+        options:
+          - name: --trust
+            description: Trust the plugin without asking
+      - name: [uninstall, rm, remove]
+        description: Uninstall a plugin
+        args:
+          name: name
+        options:
+          - name: --confirm
+            description: Skip confirmation for repositories with several plugins
+          - name: --keep-data
+            description: Keep the plugin's data folder
+      - name: update
+        description: Update one plugin, or all
+        args:
+          name: name
+          isOptional: true
+      - name: enable
+        description: Enable a disabled plugin
+        args:
+          name: name
+      - name: disable
+        description: Disable a plugin without uninstalling it
+        args:
+          name: name
+      - name: details
+        description: Show what a plugin contains
+        args:
+          name: name
+      - name: validate
+        description: Validate a plugin manifest
+        args:
+          name: path
+          isOptional: true
+          template: folders
+      - name: tag
+        description: Create a release tag from the plugin's manifest version
+        args:
+          name: path
+          isOptional: true
+          template: folders
+        options:
+          - name: --push
+            description: Push the tag after creating it
+          - name: [-f, --force]
+            description: Create the tag even if the tree is dirty or the tag exists
+          - name: --dry-run
+            description: Print what would be tagged
+      - name: marketplace
+        description: Manage marketplace sources
+        subcommands:
+          - name: list
+            description: List marketplace sources and their plugins
+            options:
+              - *json
+          - name: add
+            description: Add a marketplace source
+            args:
+              name: source
+            options:
+              - name: --force
+                description: Skip the reachability check
+          - name: remove
+            description: Remove a marketplace source and uninstall its plugins
+            args:
+              name: source
+          - name: update
+            description: Refresh one marketplace source, or all
+            args:
+              name: source
+              isOptional: true
+  - name: sessions
+    description: List, search or delete sessions
+    subcommands:
+      - name: list
+        description: List recent sessions for this directory
+        options:
+          - &limit
+            name: [-n, --limit]
+            description: Maximum number of sessions to show
+            args:
+              name: "n"
+      - name: search
+        description: Search session titles and prompts
+        args:
+          name: query
+        options:
+          - *limit
+      - name: delete
+        description: Permanently delete a session
+        args:
+          name: id
+  - name: export
+    description: Export a session transcript as Markdown
+    args:
+      - name: session-id
+      - name: output
+        isOptional: true
+        template: filepaths
+    options:
+      - name: [-c, --clipboard]
+        description: Copy to the clipboard
+  - name: import
+    description: Import sessions from Claude Code
+    args:
+      name: targets
+      isOptional: true
+      isVariadic: true
+  - name: usage
+    description: Print token and cost usage for a session
+    args:
+      - name: session-id
+      - name: turn
+        isOptional: true
+  - name: memory
+    description: Manage cross-session memory
+    subcommands:
+      - name: clear
+        description: Clear memory files (workspace by default)
+        options:
+          - name: --workspace
+            description: Clear this workspace's memory
+          - name: --global
+            description: Clear the global MEMORY.md
+          - name: --all
+            description: Clear workspace and global memory
+          - name: [-y, --yes]
+            description: Don't ask for confirmation
+  - name: worktree
+    description: Manage git worktrees created for sessions
+    subcommands:
+      - name: create
+        description: Create a worktree like grok -w, without starting a session
+        args:
+          name: name
+          isOptional: true
+        options:
+          - name: --ref
+            description: Branch, tag or commit to base it on
+            args:
+              name: ref
+      - name: [list, ls]
+        description: List tracked worktrees
+        options:
+          - *json
+          - name: --all
+            description: Include every worktree
+          - name: --repo
+            description: Only worktrees of this repository
+            args:
+              name: repo
+          - name: --type
+            description: Only worktrees of these types (comma-separated)
+            args:
+              name: types
+      - name: show
+        description: Show details for one worktree
+        args:
+          name: id-or-path
+      - name: rm
+        description: Remove worktrees
+        args:
+          name: ids
+          isVariadic: true
+        options:
+          - name: [-f, --force]
+            description: Remove even with uncommitted or unpushed work
+          - name: --dry-run
+            description: Show what would be removed
+      - name: [gc, prune]
+        description: Remove worktrees whose work would not be lost
+        options:
+          - name: --dry-run
+            description: Show what would be removed
+          - name: --max-age
+            description: Also expire worktrees idle longer than this, e.g. 7d
+            args:
+              name: age
+          - name: [-f, --force]
+            description: Skip the running-process and protected-path guards
+  - name: cloud
+    description: Hand work to cloud agents
+    subcommands:
+      - name: send
+        description: Start a cloud agent from a message or a saved session
+        options:
+          - name: [-m, --message]
+            description: The agent's first message
+            args:
+              name: text
+          - name: --session
+            description: The session to send
+            args:
+              name: id
+          - name: --model
+            description: The agent's model
+            args:
+              name: model
+          - name: --push
+            description: Push the current branch first if origin doesn't have it
+      - name: list
+        description: List your cloud agents
+        options:
+          - &format
+            name: --format
+            description: Output format
+            args:
+              name: format
+              suggestions: [text, json]
+      - name: get
+        description: Show a cloud agent and its pull request
+        args:
+          name: id
+        options:
+          - *format
+  - name: dashboard
+    description: Open the Agent Dashboard
+  - name: agent
+    description: Run Grok without the interactive interface
+    options:
+      - *model
+      - *effort
+      - *alwaysApprove
+      - *pluginDir
+    subcommands:
+      - name: stdio
+        description: Run as an ACP agent over stdin and stdout
+      - name: serve
+        description: Run the agent as a WebSocket server
+        options:
+          - name: --bind
+            description: Address to listen on
+            args:
+              name: address
+          - name: --secret
+            description: Token clients authenticate with
+            args:
+              name: secret
+  - name: wrap
+    description: Run a command in a terminal that forwards clipboard writes (OSC 52)
+    args:
+      name: command
+      isCommand: true
+  - name: doctor
+    description: Check terminal, clipboard, color and input support
+    options:
+      - *json
+    subcommands:
+      - name: fix
+        description: Apply an automatic fix, or list them
+        args:
+          name: id
+          isOptional: true
+        options:
+          - name: --yes
+            description: Apply without confirmation
+  - name: [du, disk-usage]
+    description: Show what ~/.grok uses on disk
+  - name: update
+    description: Check for updates or install a specific version
+    options:
+      - name: --check
+        description: Check for updates without installing
+      - *json
+      - name: --version
+        description: Install this version
+        args:
+          name: version
+      - name: --alpha
+        description: Switch to the alpha channel
+      - name: --stable
+        description: Switch to the stable channel
+      - name: --channel
+        description: Switch release channel
+        args:
+          name: channel
+      - name: --legacy-stable
+        description: Go back to the legacy Grok CLI
+      - name: --force-reinstall
+        description: Download and install again even if up to date
+  - name: [version, v]
+    description: Print version information
+    options:
+      - *json
+  - name: completions
+    description: Generate a shell completion script
+    args:
+      name: shell
+      suggestions: [bash, zsh, fish, powershell, elvish]
+  - name: setup
+    description: Fetch and install managed configuration
+    options:
+      - name: --json
+        description: Print the configuration instead of installing it
+  - name: help
+    description: Print help for a command
+    args:
+      name: command
+      isOptional: true

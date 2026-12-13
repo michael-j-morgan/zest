@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
 # Amp CLI by Sourcegraph. Written from the CLI docs at ampcode.com/docs (cli, execute mode,
-# orbs, runners, clone, settings).
+# orbs, runners, clone, settings), checked against the help text of @ampcode/cli in December 2026.
 name: amp
 description: Amp, the agentic coding tool
 args:
@@ -9,12 +9,43 @@ args:
 options:
   - name: [-x, --execute]
     description: Execute mode, send the prompt, print the answer and exit
-  - name: -ox
+  - name: [-ox, --orb-execute]
     description: Run the prompt in an orb on Amp's servers
+  - name: --interactive
+    description: Start the interactive TUI even when input is piped
+  - name: --output-tool
+    description: With --execute, print the result of the last call to this tool instead of the final message
+    args:
+      name: tool-name
   - name: --stream-json
-    description: Print the thread's events as JSON lines
+    description: With --execute, print Claude Code-compatible stream JSON
+  - name: --stream-json-thinking
+    description: Include thinking blocks in stream JSON output
   - name: --stream-json-input
-    description: Read messages as JSON lines from stdin
+    description: Read JSON Lines user messages from stdin
+  - name: --plugin-ready-timeout
+    description: With --execute, how long to wait for plugins to become ready
+    args:
+      name: seconds
+      isOptional: true
+  - name: --stats
+    description: With --execute, print JSON with the result and token usage
+  - name: --no-archive-after-execute
+    description: Leave the thread unarchived after --execute finishes
+  - name: [-l, --label]
+    description: Add a label to the thread
+    isRepeatable: true
+    args:
+      name: label
+  - name: --space
+    description: With --execute, add the thread to this Space
+    args:
+      name: space
+  - name: --visibility
+    description: Thread visibility
+    args:
+      name: visibility
+      suggestions: [private, unlisted, workspace, group]
   - name: --mode
     description: Agent mode for a new thread
     args:
@@ -77,13 +108,31 @@ options:
       name: path
       template: filepaths
   - name: --timings
-    description: Print where execute mode spends time
+    description: With --execute, print startup and execution timings to stderr
+  - name: --dangerously-allow-all
+    description: Run every tool without asking for confirmation
+  - name: --notifications
+    description: Turn on sound notifications
+  - name: --no-notifications
+    description: Turn off sound notifications
+  - name: --no-ide
+    description: Don't connect to an IDE
+  - name: --log-level
+    description: Log level
+    args:
+      name: level
+      suggestions: [error, warn, info, debug]
   - name: --no-tui
     description: Start a runner that waits for and runs remotely created threads
   - name: --runner-id
     description: Stable ID for this runner
     args:
       name: id
+  - name: --runner-dir
+    description: Directory a runner thread starts in
+    args:
+      name: path
+      template: folders
   - name: --dir
     description: Another directory the runner serves
     isRepeatable: true
@@ -103,6 +152,19 @@ options:
       name: name
   - name: --no-serve-cwd
     description: Don't serve the current directory
+  - name: --wait-for-directories
+    description: Use --no-serve-cwd
+    deprecated: true
+  - name: --create-dirs-in
+    description: With --no-tui, create directories and projects requested from the web in this folder
+    args:
+      name: path
+      template: folders
+  - name: --output-format
+    description: With --no-tui, report lifecycle events as text or JSON lines
+    args:
+      name: format
+      suggestions: [text, json]
   - name: --share
     description: Share the runner with your workspace
   - name: --share-network
@@ -117,28 +179,261 @@ options:
     description: Don't let other clients continue this thread
   - name: --remote-control-portals
     description: Allow remote control portals
+  - name: [-V, --version]
+    description: Print the version number and exit
   - name: [-h, --help]
     description: Show help
 subcommands:
   - name: login
-    description: Sign in to Amp
+    description: Log in to Amp
+    options:
+      - name: --oauth
+        description: Log in with OAuth device authorization
+      - name: --oauth-browser
+        description: Log in with OAuth in your browser using a local callback
   - name: logout
-    description: Sign out
+    description: Remove a saved Amp account
+    args:
+      name: account
+      isOptional: true
     options:
       - name: --all
-        description: Sign out of every account
+        description: Remove all saved CLI accounts across all servers
   - name: account
-    description: Manage signed-in accounts
+    description: Manage saved Amp accounts
     subcommands:
       - name: list
-        description: List signed-in accounts
+        description: List saved accounts
       - name: switch
-        description: Switch to another account
+        description: Choose the account for future CLI commands
+        args:
+          name: account
   - name: threads
-    description: Work with threads
+    description: Manage threads
     subcommands:
+      - name: new
+        description: Create a new thread and print its URL
+        options:
+          - name: --visibility
+            description: Thread visibility
+            args:
+              name: visibility
+              suggestions: [private, unlisted, workspace, group]
       - name: continue
-        description: Continue a thread
+        description: Continue an existing thread
+        args:
+          name: threads
+          isOptional: true
+          isVariadic: true
+        options:
+          - name: --last
+            description: Continue the last thread in this checkout for the current mode
+          - name: --pick
+            description: Pick a thread interactively from a list
+            deprecated: true
+      - name: list
+        description: List all your threads
+        options:
+          - name: --limit
+            description: Maximum number of threads to return
+            args:
+              name: number
+          - name: --offset
+            description: Number of threads to skip
+            args:
+              name: number
+          - name: --installation-id
+            description: Only list threads for a specific installation ID
+            args:
+              name: id
+      - name: search
+        description: Search threads
+        args:
+          name: query
+        options:
+          - name: [-n, --limit]
+            description: Maximum number of threads to return
+            args:
+              name: number
+      - name: label
+        description: Add labels to a thread
+        args:
+          - name: thread
+          - name: labels
+            isVariadic: true
+      - name: share
+        description: Change who can access a thread
+        args:
+          name: thread
+        options:
+          - name: --visibility
+            description: Thread visibility
+            args:
+              name: visibility
+              suggestions: [private, unlisted, workspace, group]
+      - name: multiplayer
+        description: Turn multiplayer on or off
+        subcommands:
+          - name: "on"
+            description: Turn multiplayer on for the default duration (1 week)
+            args:
+              name: thread
+          - name: "off"
+            description: Turn multiplayer off
+            args:
+              name: thread
+          - name: ttl
+            description: Turn multiplayer on for a specific duration
+            args:
+              name: thread
+            options:
+              - name: --minutes
+                description: Duration in minutes
+                args:
+                  name: minutes
+              - name: --hours
+                description: Duration in hours
+                args:
+                  name: hours
+              - name: --days
+                description: Duration in days
+                args:
+                  name: days
+              - name: --weeks
+                description: Duration in weeks
+                args:
+                  name: weeks
+      - name: import
+        description: Import conversations from other coding agents as read-only Amp threads
+        subcommands:
+          - name: codex
+            description: Import Codex conversations from this machine
+            args:
+              name: threadIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --codex-dir
+                description: Codex sessions directory
+                args:
+                  name: path
+                  template: folders
+          - name: claude
+            description: Import Claude Code sessions from this machine
+            args:
+              name: sessionIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --claude-dir
+                description: Claude Code config directory
+                args:
+                  name: path
+                  template: folders
+          - name: cursor
+            description: Import Cursor chats from this machine
+            args:
+              name: chatIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --cursor-dir
+                description: Cursor editor User directory
+                args:
+                  name: path
+                  template: folders
+              - name: --cursor-data-dir
+                description: Cursor CLI data directory
+                args:
+                  name: path
+                  template: folders
+          - name: devin
+            description: Import Devin Local sessions (Devin Desktop and the devin CLI)
+            args:
+              name: sessionIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --devin-dir
+                description: Devin data directory
+                args:
+                  name: path
+                  template: folders
+          - name: opencode
+            description: Import OpenCode sessions from this machine
+            args:
+              name: sessionIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --opencode-dir
+                description: OpenCode data directory
+                args:
+                  name: path
+                  template: folders
+          - name: pi
+            description: Import Pi sessions from this machine
+            args:
+              name: sessionIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --pi-dir
+                description: Pi sessions directory
+                args:
+                  name: path
+                  template: folders
+          - name: antigravity
+            description: Import Antigravity CLI conversations from this machine
+            args:
+              name: sessionIds
+              isOptional: true
+              isVariadic: true
+          - name: conductor
+            description: Import Conductor chats from this Mac
+            args:
+              name: chatIds
+              isOptional: true
+              isVariadic: true
+            options:
+              - name: --conductor-db
+                description: Conductor database
+                args:
+                  name: path
+                  template: filepaths
+      - name: rename
+        description: Rename a thread
+        args:
+          - name: thread
+          - name: newName
+      - name: color
+        description: Set a thread color
+        args:
+          - name: thread
+          - name: color
+      - name: archive
+        description: Archive a thread
+        args:
+          name: thread
+        options:
+          - name: --unarchive
+            description: Unarchive the thread instead of archiving
+      - name: delete
+        description: Delete a thread
+        args:
+          name: thread
+      - name: markdown
+        description: Render thread as markdown
+        args:
+          name: thread
+      - name: export
+        description: Export a thread as JSON
+        args:
+          name: thread
+      - name: usage
+        description: Show usage information for a thread
+        args:
+          name: thread
   - name: clone
     description: Clone an Amp-hosted project, or a plugins or skills repository
     args:
@@ -153,13 +448,35 @@ subcommands:
         - name: workspace-plugins
           description: Your workspace's plugins repository
   - name: skill
-    description: Manage skills
+    description: Manage skills from shared references, Git repositories, or local paths
     subcommands:
       - name: add
-        description: Add a skill
+        description: Install skills from a source
+        args:
+          name: source
         options:
           - name: --global
-            description: Add it for all projects
+            description: Install to the global skills directory (~/.config/agents/skills/)
+          - name: --target
+            description: Target directory for skills
+            args:
+              name: dir
+              template: folders
+          - name: --overwrite
+            description: Overwrite existing skill with the same name
+          - name: --name
+            description: Install with a custom local name
+            args:
+              name: name
+      - name: list
+        description: List all available skills
+        options:
+          - name: --json
+            description: Output as JSON
+      - name: remove
+        description: Remove an installed skill
+        args:
+          name: name
   - name: skills
     description: Skills
     subcommands:
@@ -212,10 +529,215 @@ subcommands:
           - name: --workspace
             description: Edit the workspace settings instead
   - name: sync
-    description: Sync settings
+    description: Mirror live thread changes from an orb into the current checkout
+    args:
+      name: thread
+      isOptional: true
     options:
       - name: --apply
-        description: Apply the changes
+        description: Apply the current working-tree changes once, then exit
+        args:
+          name: thread
+      - name: --checkout
+        description: Check out the thread commit without prompting if it differs
+      - name: --skip-checkout
+        description: Keep the current checkout if the thread commit differs
+  - name: mcp
+    description: Manage MCP servers
+    subcommands:
+      - name: add
+        description: Add an MCP server configuration
+        args:
+          - name: name
+          - name: command or url
+            isOptional: true
+            isCommand: true
+        options:
+          - name: --env
+            description: Environment variables as KEY=VALUE pairs
+            isRepeatable: true
+            args:
+              name: KEY=VALUE
+          - name: --header
+            description: HTTP headers as KEY=VALUE pairs for URL-based MCP servers
+            isRepeatable: true
+            args:
+              name: KEY=VALUE
+          - name: --workspace
+            description: Target workspace settings instead of global settings
+      - name: list
+        description: List available MCP servers
+      - name: remove
+        description: Remove an MCP server configuration
+        args:
+          name: name
+      - name: doctor
+        description: Check MCP server status
+        args:
+          name: name
+          isOptional: true
+      - name: approve
+        description: Approve a workspace MCP server
+        args:
+          name: name
+      - name: remote
+        description: Manage remote MCP servers stored in your Amp account
+        subcommands:
+          - name: add
+            description: Add a stored remote MCP server
+            args:
+              - name: name
+              - name: url
+            options:
+              - name: --auth
+                description: Authentication type
+                args:
+                  name: type
+                  suggestions: [oauth, bearer, none, workload-identity]
+              - name: --bearer-token-file
+                description: Read a bearer token from a file, or '-' for stdin
+                args:
+                  name: path
+                  template: filepaths
+              - name: --oauth-client-secret-file
+                description: Read an OAuth client secret from a file, or '-' for stdin
+                args:
+                  name: path
+                  template: filepaths
+          - name: update
+            description: Update a stored remote MCP server
+            args:
+              name: server
+            options:
+              - name: --url
+                description: New server URL
+                args:
+                  name: url
+              - name: --enabled
+                description: Enable the server
+              - name: --disabled
+                description: Disable the server
+          - name: remove
+            description: Remove a stored remote MCP server
+            args:
+              name: server
+          - name: check
+            description: Check a stored remote MCP server
+            args:
+              name: server
+          - name: tools
+            description: List tools for a stored remote MCP server
+            args:
+              name: server
+            options:
+              - name: --refresh
+                description: Force a tool catalog refresh
+              - name: --query
+                description: Filter tools by name or description
+                args:
+                  name: query
+              - name: --page
+                description: Zero-based result page
+                args:
+                  name: page
+          - name: login
+            description: Log in to a stored remote MCP server
+            args:
+              name: server
+          - name: logout
+            description: Log out of a stored remote MCP server
+            args:
+              name: server
+  - name: permissions
+    description: Manage tool permissions
+    subcommands:
+      - name: list
+        description: List permission rules
+      - name: edit
+        description: Edit permissions in your $EDITOR or from stdin
+        options:
+          - name: [-w, --workspace]
+            description: Edit workspace permissions instead of global
+      - name: add
+        description: Add a permission rule to the beginning of the list
+        args:
+          - name: action
+            suggestions: [allow, reject, ask, delegate]
+          - name: tool
+        options:
+          - name: --to
+            description: Program to delegate decision to for delegate action
+            args:
+              name: program
+          - name: --context
+            description: Limit to specific context
+            args:
+              name: type
+              suggestions: [thread, subagent]
+          - name: [-w, --workspace]
+            description: Add to workspace permissions instead of global
+      - name: test
+        description: Test permissions against configured rules without running the tool
+        args:
+          name: tool-name
+        options:
+          - name: [-c, --context]
+            description: Execution context
+            args:
+              name: context
+              suggestions: [thread, subagent]
+          - name: [-t, --thread-id]
+            description: Thread URL or ID for evaluation
+            args:
+              name: thread
+          - name: --json
+            description: Output as JSON
+          - name: [-q, --quiet]
+            description: Suppress output, only use exit status
+          - name: [-w, --workspace]
+            description: Test against workspace permissions instead of global
+  - name: tools
+    description: Inspect the agent's tools
+    subcommands:
+      - name: list
+        description: List all active tools (including MCP tools)
+        options:
+          - name: --mode
+            description: Filter tools by agent mode
+            args:
+              name: mode
+      - name: show
+        description: Show a tool's schema
+        args:
+          name: tool
+  - name: usage
+    description: Show your current Amp usage and credit balance
+    options:
+      - name: --details
+        description: Show detailed credit, token, and thread usage
+      - name: --start
+        description: Start of the usage range as an ISO 8601 timestamp
+        args:
+          name: timestamp
+      - name: --end
+        description: End of the usage range as an ISO 8601 timestamp
+        args:
+          name: timestamp
+  - name: review
+    description: Review code changes
+  - name: report-bug
+    description: Report a bug with diagnostics from the runner in this directory or from this orb thread
+    args:
+      name: description
+      isOptional: true
+      isVariadic: true
+  - name: install
+    description: Install required tools like ripgrep to $AMP_HOME/bin
+    options:
+      - name: --force
+        description: Force reinstallation even if already installed
+      - name: --verbose
+        description: Show installation progress and results
   - name: net
     description: Network routes
     subcommands:
@@ -229,6 +751,13 @@ subcommands:
       name: shell
       suggestions: [bash, zsh, fish, pwsh]
   - name: update
-    description: Update Amp
+    description: Update Amp CLI to the latest version
+    options:
+      - name: --target-version
+        description: Update to a specific version
+        args:
+          name: version
+      - name: --porcelain
+        description: Print a machine-readable result to stdout
   - name: version
     description: Print the version

@@ -1,0 +1,442 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
+# Kiro CLI, the successor of the Amazon Q Developer CLI (q). Written from kiro.dev/docs/reference/cli-commands
+# and kiro.dev/docs/cli/headless, December 2026.
+name: kiro-cli
+description: Kiro CLI, the agentic coding assistant from AWS
+options:
+  - name: [-v, --verbose]
+    description: Increase logging verbosity (can be repeated)
+    isRepeatable: true
+    isPersistent: true
+  - name: --agent
+    description: Start a conversation using a specific custom agent configuration
+    args:
+      name: agent
+  - name: --v3
+    description: Start with the V3 agent harness for this invocation
+  - name: --v2
+    description: Start with the V2 agent harness for this invocation
+  - name: --legacy-ui
+    description: Start with the legacy terminal UI
+  - name: [-h, --help]
+    description: Show help information
+    isPersistent: true
+  - name: [-V, --version]
+    description: Show version information
+  - name: --help-all
+    description: Print help for all subcommands
+subcommands:
+  - name: chat
+    description: Start an interactive chat session
+    args:
+      name: input
+      isOptional: true
+    options:
+      - name: --no-interactive
+        description: Print first response to stdout without interactive mode
+      - name: [-r, --resume]
+        description: Resume the previous conversation from this directory
+      - name: --resume-picker
+        description: Open interactive session picker to choose which session to resume
+      - name: --resume-id
+        description: Resume a specific local or cloud session by its ID
+        args:
+          name: id
+      - name: --cloud
+        description: Run the V3 session in a managed cloud sandbox
+      - name: --repo
+        description: Add comma-separated repositories to a V3 cloud session
+        args:
+          name: owner/repository
+      - name: --list-sessions
+        description: List all saved chat sessions for the current directory
+      - name: --list-models
+        description: Display available models
+      - name: --format
+        description: Output format for --list-models
+        args:
+          name: format
+          suggestions: [plain, json, json-pretty]
+      - name: --delete-session
+        description: Delete a saved chat session by ID
+        args:
+          name: id
+      - name: --agent
+        description: Specify which agent to use
+        args:
+          name: agent
+      - name: --mode
+        description: V3 session mode
+        args:
+          name: mode
+          suggestions: [default, spec, vibe]
+      - name: --v3
+        description: Use the V3 agent harness for this session
+      - name: --v2
+        description: Use the V2 agent harness for this session
+      - name: --agent-engine
+        description: Agent harness for this session
+        args:
+          name: engine
+          suggestions: [v3, v2, v1]
+      - name: --model
+        description: Model for this session
+        args:
+          name: model
+      - name: --effort
+        description: Initial reasoning effort level for the session
+        args:
+          name: level
+          suggestions: [low, medium, high, xhigh, max]
+      - name: --trust-all-tools
+        description: Allow the model to use any tool without confirmation
+      - name: --trust-tools
+        description: Pre-approve the listed tools
+        args:
+          name: tools
+      - name: --trust-workspace
+        description: Skip the trust-this-workspace screen for this launch only
+      - name: --sandbox
+        description: Require the local command sandbox for a V3 headless run
+      - name: --require-mcp-startup
+        description: Exit with code 3 if any MCP server fails to start
+      - name: --output-format
+        description: Emit run events as JSON Lines on stdout (V2/V3 only)
+        args:
+          name: format
+          suggestions: [stream-json]
+      - name: --wrap
+        description: Line wrapping mode
+        args:
+          name: mode
+          suggestions: [always, never, auto]
+  - name: agent
+    description: Manage agent configurations
+    subcommands:
+      - name: list
+        description: List the available agents
+      - name: create
+        description: Create an agent config
+        args:
+          name: name
+      - name: edit
+        description: Edit an existing agent config (defaults to the current agent)
+        args:
+          name: name
+          isOptional: true
+      - name: validate
+        description: Validate a config with the given path
+        options:
+          - name: --path
+            description: Path to the agent config
+            args:
+              name: path
+              template: filepaths
+      - name: migrate
+        description: Migrate profiles to agents
+      - name: set-default
+        description: Define a default agent to use when starting a session
+        args:
+          name: name
+  - name: acp
+    description: Start Kiro CLI as an Agent Client Protocol server
+    hidden: true
+    options:
+      - name: --agent-engine
+        description: Agent harness for the server
+        args:
+          name: engine
+          suggestions: [v3, v2, v1]
+      - name: [--auth-method, --authMethod]
+        description: Who answers access-token requests
+        args:
+          name: method
+          suggestions: [cli, client]
+      - name: --workspace-trust
+        description: The ACP client's workspace trust decision
+        args:
+          name: trust
+          suggestions: [trusted, untrusted]
+      - name: --login
+        description: Run the Kiro sign-in in the terminal, then exit
+      - name: --agent
+        description: Start with a specific custom agent (V2 only)
+        args:
+          name: name
+      - name: --model
+        description: Model for the session (V2 only)
+        args:
+          name: model
+      - name: --effort
+        description: Initial reasoning effort level (V2 only)
+        args:
+          name: level
+          suggestions: [low, medium, high, xhigh, max]
+      - name: [-a, --trust-all-tools]
+        description: Allow every tool without confirmation (V2 only)
+      - name: --trust-tools
+        description: Pre-approve the listed tools (V2 only)
+        args:
+          name: tools
+  - name: crew
+    description: Launch Kiro Crew or pass arguments to its command-line interface
+    options:
+      - name: [-y, --yes]
+        description: Install Crew without the prompt
+    args:
+      name: crew arguments
+      isOptional: true
+      isVariadic: true
+  - name: update
+    description: Update Kiro CLI to the latest version
+    options:
+      - name: --check
+        description: Only check for updates without installing
+      - name: --force
+        description: Install the advertised version even when the installed version is equal or newer
+  - name: integrations
+    description: Manage system integrations
+    subcommands:
+      - name: install
+        description: Install an integration
+        args: &integration
+          name: integration
+          suggestions: [kiro-command-router]
+        options: &silent
+          - name: [-s, --silent]
+            description: Suppress status messages
+      - name: uninstall
+        description: Uninstall an integration
+        args: *integration
+        options: *silent
+      - name: reinstall
+        description: Reinstall an integration
+        args: *integration
+        options: *silent
+      - name: status
+        description: Check integration status
+        args: *integration
+        options:
+          - name: [-f, --format]
+            description: Output format
+            args: &format
+              name: format
+              suggestions: [plain, json, json-pretty]
+  - name: login
+    description: Authenticate with Builder ID, Identity Center, or social login
+    options:
+      - name: --license
+        description: License type
+        args:
+          name: type
+          suggestions:
+            - name: pro
+              description: Identity Center
+            - name: free
+              description: Builder ID, Google, GitHub
+      - name: --identity-provider
+        description: Identity provider URL (for Identity Center)
+        args:
+          name: url
+      - name: --region
+        description: AWS region (for Identity Center)
+        args:
+          name: region
+      - name: --social
+        description: Social provider
+        args:
+          name: provider
+          suggestions: [google, github]
+      - name: --use-device-flow
+        description: Force device flow (for remote/SSH environments)
+  - name: logout
+    description: Sign out and clear authentication credentials
+  - name: whoami
+    description: Display information about the current user and authentication status
+    options:
+      - name: [-f, --format]
+        description: Output format
+        args: *format
+  - name: settings
+    description: Manage configuration settings
+    args:
+      - name: key
+        isOptional: true
+      - name: value
+        isOptional: true
+    options:
+      - name: [-d, --delete]
+        description: Delete a setting
+      - name: [-f, --format]
+        description: Output format
+        args: *format
+    subcommands:
+      - name: open
+        description: Open settings file in default editor
+      - name: list
+        description: List configured settings
+        options:
+          - name: --all
+            description: List all available settings with descriptions
+          - name: [-f, --format]
+            description: Output format
+            args: *format
+  - name: diagnostic
+    description: Generate a system information report for troubleshooting
+    options:
+      - name: [-f, --format]
+        description: Output format
+        args: *format
+      - name: --force
+        description: Accepted for compatibility, has no effect
+  - name: issue
+    description: Create a GitHub issue for feedback or bug reports
+    args:
+      name: description
+      isOptional: true
+      isVariadic: true
+    options:
+      - name: [-f, --force]
+        description: Force issue creation
+  - name: version
+    description: Display version information and changelog
+    options:
+      - name: --changelog
+        description: Show changelog for the current version, all versions, or a specific one
+        requiresSeparator: true
+        args:
+          name: version
+          isOptional: true
+          suggestions: [all]
+  - name: mcp
+    description: Manage Model Context Protocol (MCP) servers
+    subcommands:
+      - name: add
+        description: Add or replace a configured MCP server
+        options:
+          - name: --name
+            description: Server name
+            args:
+              name: name
+          - name: --command
+            description: Launch command for a stdio server
+            args:
+              name: command
+          - name: --args
+            description: Arguments for the launch command
+            isRepeatable: true
+            args:
+              name: args
+          - name: --url
+            description: Endpoint of an HTTP server
+            args:
+              name: url
+          - name: --oauth-mode
+            description: How a V3 session gets the HTTP server's access token
+            args:
+              name: mode
+              suggestions: [browser, enterprise, auto, client-credentials]
+          - name: --oauth-client-id
+            description: Kiro's client ID at the HTTP server's authorization server
+            args:
+              name: id
+          - name: --oauth-issuer
+            description: Issuer of the only authorization server Kiro signs in with
+            args:
+              name: url
+          - name: --scope
+            description: Scope
+            args: &scope
+              name: scope
+              suggestions: [workspace, global]
+          - name: --agent
+            description: Add the server to the named agent's configuration
+            args:
+              name: agent
+          - name: --env
+            description: "Environment variables: key1=value1,key2=value2"
+            args:
+              name: env
+          - name: --timeout
+            description: Launch timeout in milliseconds
+            args:
+              name: ms
+          - name: --disabled
+            description: Add the server disabled
+          - name: --force
+            description: Overwrite existing server
+      - name: remove
+        description: Remove an MCP server
+        options:
+          - name: --name
+            description: Server name
+            args:
+              name: name
+          - name: --scope
+            description: Scope
+            args: *scope
+      - name: list
+        description: List configured MCP servers
+        args:
+          name: scope
+          isOptional: true
+          suggestions: [workspace, global]
+      - name: import
+        description: Import server configuration from a file
+        args:
+          name: scope
+          isOptional: true
+          suggestions: [workspace, global]
+        options:
+          - name: --file
+            description: Configuration file
+            args:
+              name: file
+              template: filepaths
+          - name: --force
+            description: Overwrite existing servers
+      - name: status
+        description: Get the status of an MCP server
+        options:
+          - name: --name
+            description: Server name
+            args:
+              name: name
+      - name: idp
+        description: Set up, show, or remove the organization sign-in for MCP servers
+        subcommands:
+          - name: setup
+            description: Store the organization sign-in
+            options:
+              - name: --issuer
+                description: Your identity provider's issuer URL
+                args:
+                  name: url
+              - name: --client-id
+                description: The client ID registered for Kiro at that provider
+                args:
+                  name: id
+              - name: --name
+                description: Display name shown in /mcp
+                args:
+                  name: name
+              - name: --authorization-endpoint
+                description: Authorization endpoint, for a provider without discovery metadata
+                args:
+                  name: url
+              - name: --token-endpoint
+                description: Token endpoint, for a provider without discovery metadata
+                args:
+                  name: url
+              - name: --force
+                description: Replace a different existing identityProvider block
+          - name: show
+            description: Print the stored organization sign-in as JSON
+          - name: remove
+            description: Delete the organization sign-in
+  - name: help
+    description: Print help for a subcommand
+    args:
+      name: command
+      isOptional: true
+      suggestions: [chat, agent, crew, update, integrations, login, logout, whoami, settings, diagnostic, issue, version, mcp]

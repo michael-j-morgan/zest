@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rostik32/zest/main/schema/spec.schema.json
-# goose. Generated from documentation/docs/guides/goose-cli-commands.md in github.com/block/goose.
+# goose. Generated from documentation/docs/guides/goose-cli-commands.md in github.com/block/goose,
+# checked against crates/goose-cli/src/cli.rs (v1.63.0, December 2026).
 name: goose
 description: An open source AI agent from Block
 subcommands:
@@ -10,8 +11,10 @@ subcommands:
     options:
       - name: ["-v", "--verbose"]
         description: "Show detailed configuration settings, including environment variables and enabled extensions"
-  - name: "version"
-    description: "Check the current goose version you have installed"
+      - name: "--check"
+        description: "Test provider connection and show status"
+  - name: "doctor"
+    description: "Check that your goose setup is working"
   - name: "update"
     description: "Update the goose CLI to a newer version"
     options:
@@ -20,7 +23,15 @@ subcommands:
       - name: ["--reconfigure", "-r"]
         description: "Forces goose to reset configuration settings during the update process"
   - name: "completion"
-    description: "Generate shell-specific scripts to enable tab completion of goose commands, subcommands, and options"
+    description: "Generate the autocompletion script or Nushell module for the specified shell"
+    args:
+      name: "shell"
+      suggestions: ["bash", "elvish", "fish", "powershell", "nu", "zsh"]
+    options:
+      - name: "--bin-name"
+        description: "Provide a custom binary name"
+        args:
+          name: "name"
   - name: "session"
     description: "Start or resume interactive chat sessions"
     options:
@@ -71,6 +82,12 @@ subcommands:
         description: "Enable built-in extensions (e.g., 'developer', 'computercontroller')"
         args:
           name: "id"
+      - name: "--no-profile"
+        description: "Don't load your default extensions, only use CLI-specified extensions"
+      - name: "--system"
+        description: "Additional system prompt to customize agent behavior"
+        args:
+          name: "text"
     subcommands:
       - name: "list"
         description: "List all saved sessions"
@@ -121,6 +138,11 @@ subcommands:
             description: "The new name for the session (required)"
             args:
               name: "name"
+      - name: "import"
+        description: "Import a session from JSON or a Claude Code / Codex / Pi .jsonl"
+        args:
+          name: "input"
+          template: filepaths
       - name: "export"
         description: "Export sessions in different formats for backup, sharing, migration, or documentation purposes"
         options:
@@ -213,8 +235,16 @@ subcommands:
         description: "Run extensions inside a Docker container"
         args:
           name: "container_id"
+      - name: "--session-id"
+        description: "Resume or name the run by session ID"
+        args:
+          name: "session_id"
       - name: "--no-session"
         description: "Run goose commands without creating or storing a session file"
+      - name: "--no-profile"
+        description: "Don't load your default extensions, only use CLI-specified extensions"
+      - name: "--stats"
+        description: "Print generation statistics after the run completes"
       - name: "--with-extension"
         description: "Add stdio extensions (can be used multiple times)"
         args:
@@ -247,15 +277,23 @@ subcommands:
         description: "Output format (text, json, or stream-json)"
         args:
           name: "format"
+          suggestions: ["text", "json", "stream-json"]
       - name: "--provider"
         description: "Specify the provider to use for this session (overrides environment variable)"
+        args:
+          name: "provider"
       - name: "--model"
         description: "Specify the model to use for this session (overrides environment variable)"
+        args:
+          name: "model"
   - name: "recipe"
     description: "Used to validate recipe files, manage recipe sharing, list available recipes, and open recipes in goose desktop"
     subcommands:
       - name: "deeplink"
         description: "Generate a shareable link for a recipe file"
+        args:
+          name: "recipe"
+          template: filepaths
         options:
           - name: ["-p", "--param"]
             description: "Pre-fill recipe parameter (can be specified multiple times)"
@@ -272,6 +310,9 @@ subcommands:
             description: "Show verbose information including recipe titles and full file paths"
       - name: "open"
         description: "Open a recipe file directly in goose desktop"
+        args:
+          name: "recipe"
+          template: filepaths
         options:
           - name: ["-p", "--param"]
             description: "Pre-fill recipe parameter (can be specified multiple times)"
@@ -279,22 +320,47 @@ subcommands:
               name: "key=value"
       - name: "validate"
         description: "Validate a recipe file"
+        args:
+          name: "recipe"
+          template: filepaths
   - name: "plugin"
     description: "Install and update git-backed plugins that provide skills or other Open Plugins components"
     subcommands:
       - name: "install"
         description: "Install a plugin from a git repository URL"
+        args:
+          name: "url"
         options:
           - name: "--auto-update"
-            description: "Automatically check for updates before plugin skills are loaded"
+            description: "Automatically update this plugin before plugin skills are loaded"
       - name: "update"
         description: "Update an installed git-backed plugin by name"
+        args:
+          name: "name"
+      - name: "import-server"
+        description: "Import an MCP Registry server.json as enabled goose extensions"
+        args:
+          name: "input"
+          template: filepaths
+        options:
+          - name: "--package"
+            description: "Zero-based package index"
+            args:
+              name: "index"
+          - name: "--remote"
+            description: "Zero-based remote index"
+            args:
+              name: "index"
+          - name: "--all"
+            description: "Import every package and remote"
+          - name: "--yes"
+            description: "Confirm enabling the selected extensions"
   - name: "skills"
     description: "List skills available to the goose agent"
     subcommands:
       - name: "list"
         description: "List installed and discoverable skills, including token counts and source locations"
-  - name: "local-models"
+  - name: ["local-models", "lm"]
     description: "Search, download, list, and delete local inference models"
     subcommands:
       - name: "search"
@@ -304,19 +370,101 @@ subcommands:
             description: "Maximum number of results to show"
             args:
               name: "number"
+          - name: "--repo-prefix"
+            description: "Only include repos whose id starts with this prefix"
+            args:
+              name: "prefix"
+          - name: "--repo-suffix"
+            description: "Only include repos whose id ends with this suffix"
+            args:
+              name: "suffix"
+          - name: "--quant"
+            description: "Only include variants whose quantization contains this text"
+            args:
+              name: "quant"
+          - name: "--ram-gb"
+            description: "Override available memory used for recommendations, in GB"
+            args:
+              name: "gb"
+          - name: "--json"
+            description: "Print results as JSON"
       - name: "download"
         description: "Download and register a model from a search result, such as user/repo:Q4_K_M"
       - name: "list"
         description: "List downloaded local models"
       - name: "delete"
         description: "Delete a downloaded local model"
-  - name: "schedule"
+  - name: ["schedule", "sched"]
     description: "Automate recipes by running them on a schedule"
+    subcommands:
+      - name: "add"
+        description: "Add a new scheduled job"
+        options:
+          - name: "--schedule-id"
+            description: "Unique ID for the recurring scheduled job"
+            args:
+              name: "id"
+          - name: "--cron"
+            description: "Cron expression for the schedule"
+            args:
+              name: "expression"
+          - name: "--recipe-source"
+            description: "Recipe source (path to file, or base64 encoded recipe string)"
+            args:
+              name: "source"
+              template: filepaths
+          - name: "--params"
+            description: "Recipe parameter in KEY=VALUE format"
+            isRepeatable: true
+            args:
+              name: "key=value"
+      - name: "list"
+        description: "List all scheduled jobs"
+      - name: "remove"
+        description: "Remove a scheduled job by ID"
+        options:
+          - name: "--schedule-id"
+            description: "ID of the schedule"
+            args:
+              name: "id"
+      - name: "sessions"
+        description: "List sessions created by a specific schedule"
+        options:
+          - name: "--schedule-id"
+            description: "ID of the schedule"
+            args:
+              name: "id"
+          - name: ["-l", "--limit"]
+            description: "Maximum number of sessions to return"
+            args:
+              name: "number"
+      - name: "run-now"
+        description: "Run a scheduled job immediately"
+        options:
+          - name: "--schedule-id"
+            description: "ID of the schedule"
+            args:
+              name: "id"
+      - name: "services-status"
+        description: "Check status of scheduler services"
+        deprecated: true
+      - name: "services-stop"
+        description: "Stop scheduler services"
+        deprecated: true
+      - name: "cron-help"
+        description: "Show cron expression examples and help"
   - name: "mcp"
-    description: "Run an enabled MCP server specified by <name> (e.g"
+    description: "Run a bundled MCP server"
+    args:
+      name: "server"
+      suggestions: ["autovisualiser", "computercontroller", "memory", "tutorial"]
   - name: "acp"
     description: "Run goose as an Agent Client Protocol (ACP) agent server over stdio"
     options:
+      - name: "--with-builtin"
+        description: "Enable built-in extensions by name"
+        args:
+          name: "name"
       - name: "--enable-scheduler"
         description: "Enable scheduled recipe execution"
   - name: "serve"
@@ -338,19 +486,191 @@ subcommands:
         description: "Run without ACP authentication"
       - name: "--enable-scheduler"
         description: "Enable scheduled recipe execution"
+      - name: "--tls"
+        description: "Serve ACP over TLS"
+      - name: "--tls-cert-path"
+        description: "TLS certificate file"
+        args:
+          name: "path"
+          template: filepaths
+      - name: "--tls-key-path"
+        description: "TLS private key file"
+        args:
+          name: "path"
+          template: filepaths
+      - name: "--platform"
+        description: "Platform the server runs for"
+        args:
+          name: "platform"
+          suggestions: ["cli", "desktop"]
+      - name: "--allowed-origin"
+        description: "Allow an exact Origin value for ACP CORS"
+        isRepeatable: true
+        args:
+          name: "origin"
+      - name: "--roam"
+        description: "Also expose this server over goose roam (p2p) so paired devices can connect remotely"
+  - name: "roam"
+    description: "Share or connect to agents peer-to-peer (roaming)"
+    subcommands:
+      - name: ["id", "card"]
+        description: "Print this node's connection card"
+        options:
+          - name: "--qr"
+            description: "Also render the card as a QR code in the terminal"
+      - name: "pair"
+        description: "Pair a new device interactively"
+        options:
+          - name: "--name"
+            description: "Nickname to save the device under"
+            args:
+              name: "name"
+      - name: "share"
+        description: "Serve this node's agent to accepted peers over ACP"
+        options:
+          - name: "--with-builtin"
+            description: "Builtin extensions to load into the hosted agent"
+            args:
+              name: "name"
+          - name: "--cwd"
+            description: "Working directory the hosted agent runs in"
+            args:
+              name: "dir"
+              template: folders
+          - name: "--qr"
+            description: "Also render the connection card as a QR code in the terminal"
+      - name: "connect"
+        description: "Open a quick interactive REPL against a remote agent"
+        args:
+          name: "target"
+        options:
+          - name: "--label"
+            description: "Optional label reported to the host's directory"
+            args:
+              name: "label"
+      - name: "delegate"
+        description: "Delegate a one-shot task to a remote agent and print its response"
+        args:
+          - name: "target"
+          - name: "task"
+            isOptional: true
+        options:
+          - name: "--session"
+            description: "Run the task against an existing remote session id"
+            args:
+              name: "session_id"
+          - name: "--list-sessions"
+            description: "List the remote agent's sessions and exit"
+      - name: "bridge"
+        description: "Expose a remote agent as a local ACP endpoint that any ACP client can drive"
+        args:
+          name: "target"
+        options:
+          - name: "--listen"
+            description: "Listen for one ACP client on this TCP address instead of using stdio"
+            args:
+              name: "addr"
+          - name: "--allow-remote-clients"
+            description: "Allow an unauthenticated TCP client to connect via --listen"
+          - name: "--label"
+            description: "Optional label reported to the host's directory"
+            args:
+              name: "label"
+      - name: "peers"
+        description: "Manage saved peer cards and which peer keys this node accepts"
+        subcommands:
+          - name: "add"
+            description: "Save a peer's connection card to the address book"
+            args:
+              - name: "card"
+              - name: "name"
+                isOptional: true
+          - name: "accept"
+            description: "Accept inbound connections from a peer's key"
+            args:
+              - name: "target"
+              - name: "name"
+                isOptional: true
+          - name: "revoke"
+            description: "Stop accepting a peer"
+            args:
+              name: "target"
+          - name: "remove"
+            description: "Remove a saved peer from the address book"
+            args:
+              name: "name"
+          - name: "rename"
+            description: "Rename a saved peer"
+            args:
+              - name: "from"
+              - name: "to"
+          - name: "list"
+            description: "List saved peers and which keys are accepted"
+      - name: ["connections", "list"]
+        description: "Show live/observed connections to and from this node"
+  - name: "gateway"
+    description: "Manage gateways for external platform integrations (e.g., Telegram)"
+    subcommands:
+      - name: "status"
+        description: "Show gateway status"
+      - name: "start"
+        description: "Start a gateway"
+        args:
+          name: "gateway_type"
+          suggestions: ["telegram"]
+        options:
+          - name: "--bot-token"
+            description: "Bot token for the gateway platform"
+            args:
+              name: "token"
+      - name: "stop"
+        description: "Stop a running gateway"
+        args:
+          name: "gateway_type"
+          suggestions: ["telegram"]
+      - name: "pair"
+        description: "Generate a pairing code for a gateway"
+        args:
+          name: "gateway_type"
+          suggestions: ["telegram"]
   - name: "term"
     description: "Set up and use terminal-integrated sessions"
-    options:
-      - name: ["-n", "--name"]
-        description: "- Set the terminal session name when running init"
-        args:
-          name: "name"
-      - name: "--default"
-        description: "- Ask goose to handle unknown commands in supported shells"
     subcommands:
       - name: "init"
-        description: "- Print the shell integration script for bash, zsh, fish, nu, or powershell"
+        description: "Print the shell integration script"
+        args:
+          name: "shell"
+          suggestions: ["bash", "zsh", "fish", "nu", "powershell"]
+        options:
+          - name: ["-n", "--name"]
+            description: "Name for the terminal session"
+            args:
+              name: "name"
+          - name: "--default"
+            description: "Make goose the default handler for unknown commands"
+          - name: "--dangerous-include-history"
+            description: "Record recent shell commands as context for @goose"
       - name: "run"
-        description: "- Send a prompt to the terminal-integrated session"
+        description: "Send a prompt to the terminal-integrated session"
+        args:
+          name: "prompt"
+          isVariadic: true
       - name: "info"
-        description: "- Print compact session information for shell prompt integration"
+        description: "Print compact session information for shell prompt integration"
+  - name: "validate-extensions"
+    description: "Validate a bundled-extensions.json file"
+    hidden: true
+    args:
+      name: "file"
+      template: filepaths
+  - name: "mcp-probe"
+    description: "Start a goose MCP session without an LLM and inspect a stdio MCP server"
+    hidden: true
+    args:
+      name: "extension"
+    options:
+      - name: "--script"
+        description: "JSON probe script; use - for stdin"
+        args:
+          name: "path"
+          template: filepaths
